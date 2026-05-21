@@ -10,7 +10,7 @@ let status = null;
 let previewUrl = null;
 
 function connect() {
-  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   ws.onopen = () => { connEl.textContent = '● live'; connEl.className = 'conn ok'; };
   ws.onclose = () => {
     connEl.textContent = '○ reconnecting…';
@@ -40,25 +40,37 @@ function render() {
   else if (state.phase === 'done') renderDone();
   else renderError();
   bind();
+  // Optional landing A/B decorator (variant-b.js); no-op if absent or variant A.
+  if (window.VariantB) window.VariantB.afterRender(state);
 }
 
 // The immersive split: question floats up top, the whole lower screen is two
 // huge YES / NO halves.
 function screen(inner, { yes = 'Yes', no = 'No', canUndo = true } = {}) {
   return `
-    <section class="screen">
+    <section class="screen" aria-live="polite">
       <div class="prompt">${inner}</div>
-      ${canUndo ? '<button class="undo" data-ev="back">↺ undo</button>' : ''}
-      <div class="choice">
-        <button class="half no" data-ev="no"><span class="glyph">✕</span><span class="word">${no}</span></button>
-        <button class="half yes" data-ev="yes"><span class="glyph">✓</span><span class="word">${yes}</span></button>
+      ${canUndo ? '<button type="button" class="undo" data-ev="back" aria-label="Undo last choice">↺ undo</button>' : ''}
+      <div class="choice" role="group" aria-label="Answer">
+        <button type="button" class="half no" data-ev="no" aria-label="${esc(no)}"><span class="glyph" aria-hidden="true">✕</span><span class="word">${no}</span></button>
+        <button type="button" class="half yes" data-ev="yes" aria-label="${esc(yes)}"><span class="glyph" aria-hidden="true">✓</span><span class="word">${yes}</span></button>
       </div>
     </section>`;
 }
 
+// Strip HTML/quotes so server-provided labels are safe inside an attribute.
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 function dots() {
-  return `<div class="dots">${Array.from({ length: state.totalSteps }, (_, i) =>
-    `<i class="${i < state.stepIndex ? 'done' : i === state.stepIndex && state.phase === 'choosing' ? 'now' : ''}"></i>`).join('')}</div>`;
+  const done = state.stepIndex;
+  return `<div class="dots" role="progressbar" aria-label="Progress"
+      aria-valuemin="0" aria-valuemax="${state.totalSteps}" aria-valuenow="${done}"
+      aria-valuetext="Step ${Math.min(done + 1, state.totalSteps)} of ${state.totalSteps}">${
+    Array.from({ length: state.totalSteps }, (_, i) =>
+      `<i aria-hidden="true" class="${i < state.stepIndex ? 'done' : i === state.stepIndex && state.phase === 'choosing' ? 'now' : ''}"></i>`).join('')}</div>`;
 }
 
 function renderQuestion() {
@@ -111,20 +123,20 @@ function renderGenerating() {
 
   stage.innerHTML = previewUrl ? `
     <section class="gen-screen" id="gen-screen">
-      <iframe id="preview-frame" class="preview-frame" src="${previewUrl}"></iframe>
+      <iframe id="preview-frame" class="preview-frame" title="Live preview of your site being built" src="${previewUrl}"></iframe>
       <div class="gen-overlay">
-        <div class="gen-pill">
-          <div class="spinner small"></div>
+        <div class="gen-pill" role="status" aria-live="polite">
+          <div class="spinner small" aria-hidden="true"></div>
           <strong id="elapsed" class="gen-elapsed"></strong>
           <span id="gen-status" class="gen-status">${status || 'Building your site…'}</span>
         </div>
       </div>
     </section>` : `
     <section class="screen center" id="gen-screen">
-      <div class="spinner"></div>
+      <div class="spinner" aria-hidden="true"></div>
       <h1 class="question">Building your site…</h1>
       <p class="elapsed" id="elapsed"></p>
-      <p class="status" id="gen-status">${status || 'The AI is assembling your choices into a website.'}</p>
+      <p class="status" id="gen-status" role="status" aria-live="polite">${status || 'The AI is assembling your choices into a website.'}</p>
     </section>`;
 
   clearInterval(tick);

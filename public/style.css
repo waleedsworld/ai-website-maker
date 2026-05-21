@@ -140,3 +140,37 @@ body {
   .choice { height: 28vh; }
   .pick { padding: 1.2rem 1.6rem; min-width: 0; }
 }
+
+/* ---------- accessibility & performance ---------- */
+
+/* Visible keyboard focus. Mouse/touch users never see it (:focus-visible),
+   keyboard users get a clear high-contrast ring on every interactive element. */
+a:focus-visible,
+button:focus-visible,
+.half:focus-visible,
+.undo:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.half:focus-visible { outline-offset: -6px; }
+
+/* Screen-reader-only helper for context that is visual-only on screen. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Honour the OS "reduce motion" setting: kill entrances, spins and any
+   transition-driven movement for users prone to motion sickness. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .prompt { animation: none; }
+  .spinner { animation: none; border-top-color: var(--accent); }
+}
