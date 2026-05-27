@@ -5,7 +5,25 @@
 
 const { generateSite } = require('../lib/generator');
 
-const selections = JSON.parse(process.argv[2] || '{}');
+const arg = process.argv[2];
+if (arg === '--help' || arg === '-h') {
+  console.error("usage: gen-test.js '<choices-json>' [model]");
+  console.error('  Env: GEN_BACKEND / IMG_BACKEND / EXTRA_DESIGN_NOTES');
+  process.exit(0);
+}
+
+let selections;
+try {
+  selections = JSON.parse(arg || '{}');
+} catch (e) {
+  console.error(`FAIL invalid choices JSON: ${e.message}`);
+  console.error("usage: gen-test.js '<choices-json>' [model]");
+  process.exit(1);
+}
+if (selections === null || typeof selections !== 'object' || Array.isArray(selections)) {
+  console.error('FAIL choices JSON must be an object, e.g. \'{"siteType":"restaurant"}\'');
+  process.exit(1);
+}
 const model = process.argv[3] || 'sonnet';
 
 generateSite(selections, {

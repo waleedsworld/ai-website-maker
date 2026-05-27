@@ -1,0 +1,99 @@
+/* ============================================================================
+   responsive.css — robustness & responsive layer, loaded AFTER style.css.
+   Purely additive overrides: mobile/tablet layout, scrollable secondary pages,
+   safe-area (notch) insets, and larger touch targets. Nothing here changes the
+   desktop wizard look; it only hardens narrow / touch / notched viewports.
+   ============================================================================ */
+
+/* Kill the 300ms tap delay + grey flash on every interactive element. */
+* { -webkit-tap-highlight-color: transparent; }
+button, a, .half, .pick, .pad button, .undo { touch-action: manipulation; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* ---- Scroll model -----------------------------------------------------------
+   style.css locks `body { overflow: hidden }` for the immersive wizard. That
+   also traps the gallery and remote pages, whose content is taller than the
+   viewport — they become unscrollable on every device. Re-enable scrolling for
+   ordinary pages and re-lock ONLY the wizard (body.wizard, set on index.html). */
+body { overflow: visible; height: auto; min-height: 100%; }
+body.wizard { overflow: hidden; height: 100%; }
+
+/* ---- Top bar: wrap instead of overflowing, respect the notch ---------------- */
+.topbar {
+  flex-wrap: wrap;
+  row-gap: .35rem;
+  padding-left: max(1.1rem, env(safe-area-inset-left));
+  padding-right: max(1.1rem, env(safe-area-inset-right));
+  padding-top: max(.8rem, env(safe-area-inset-top));
+}
+.tagline { color: var(--dim); font-size: .82rem; flex: 1 1 auto; min-width: 0; }
+.links { min-width: 0; }
+.links a { display: inline-block; padding: .2rem 0; }
+
+/* On phones the descriptive tagline is noise — drop it, keep the nav usable. */
+@media (max-width: 520px) {
+  .tagline { display: none; }
+  .topbar { gap: .8rem; }
+  .brand { font-size: .9rem; }
+}
+
+/* ---- Secondary page containers: center + gutter, no edge-hugging -------------
+   #app is a flex child of the column-flex body. `margin-inline:auto` would make
+   it shrink to content width (collapsing the gallery grid), so center via
+   align-self while keeping full width up to its max-width. */
+#app {
+  align-self: center;
+  width: 100%;
+  padding-inline: max(1rem, env(safe-area-inset-left));
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+}
+
+/* ---- Gallery grid: never let a track exceed the viewport -------------------- */
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+}
+@media (max-width: 640px) {
+  .grid { gap: .9rem; }
+  .card iframe { height: 300px; }
+  .card .frame { height: 150px; }
+}
+
+/* ---- Wizard prompt: let tall content scroll rather than clip ---------------- */
+.prompt { overflow-y: auto; overscroll-behavior: contain; }
+
+/* Bigger, thumb-friendly undo target. */
+.undo {
+  top: max(.9rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  padding: .5rem 1.1rem;
+  min-height: 40px;
+}
+
+/* Give the YES/NO halves room below the notch/home indicator. */
+.choice { padding-bottom: env(safe-area-inset-bottom); }
+
+/* ---- Short / landscape phones: shrink the split so the question survives ----- */
+@media (max-height: 560px) {
+  .choice { height: 30vh; min-height: 116px; }
+  .prompt { padding: 1rem 1.2rem; gap: .7rem; }
+  .question { font-size: clamp(1.3rem, 4.5vw, 2.1rem); }
+  .pick { padding: 1rem 1.4rem; }
+  .pick-label { font-size: 1.3rem; }
+  .spinner { width: 40px; height: 40px; }
+}
+
+/* ---- Very narrow phones (<=360): tighten so nothing overflows --------------- */
+@media (max-width: 360px) {
+  .pick { padding: 1.1rem 1.2rem; }
+  .summary { width: min(100%, 92vw); }
+  .half .word { font-size: 1rem; }
+}
+
+/* ---- Remote pad: keep the two big buttons inside the gutter ----------------- */
+@media (max-width: 480px) {
+  .pad button { padding: 2.6rem 0; font-size: 1.4rem; }
+}
+
+/* Remote-page tagline is inside the topbar and already hidden < 520px; ensure
+   the question block never overflows on tiny screens. */
+.question { overflow-wrap: anywhere; }

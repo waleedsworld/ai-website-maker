@@ -7,10 +7,19 @@
 const { spawn } = require('child_process');
 const fs = require('fs');
 const WebSocket = require('ws');
+const { resolveChrome } = require('../lib/chrome-path');
 
-const CHROME = process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const [, , target, out, w = '1440', h = '900'] = process.argv;
-if (!target || !out) { console.error('usage: screenshot.js <file-or-url> <out.png> [w h]'); process.exit(1); }
+if (!target || out === undefined || target === '--help' || target === '-h') {
+  console.error('usage: screenshot.js <file-or-url> <out.png> [w h]');
+  console.error('  Drives headless Chrome over CDP for a full-page screenshot.');
+  console.error('  Set CHROME_BIN to pick a specific Chrome/Chromium binary.');
+  process.exit(target === '--help' || target === '-h' ? 0 : 1);
+}
+
+let CHROME;
+try { CHROME = resolveChrome(); } catch (e) { console.error('FAIL', e.message); process.exit(1); }
+
 const url = target.startsWith('http') || target.startsWith('file:') ? target : `file://${require('path').resolve(target)}`;
 
 const chrome = spawn(CHROME, [

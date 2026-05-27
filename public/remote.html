@@ -2,10 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Remote — AI Website Maker</title>
-<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🎛</text></svg>'>
+<meta name="description" content="A two-button remote (a stand-in for the hardware YES/NO pad) to drive the wizard from your phone.">
+<meta name="theme-color" content="#0d1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="canonical" href="https://ai-website-maker.pages.dev/remote.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="responsive.css">
+<link rel="stylesheet" href="theme.css">
 <style>
   /* Software stand-in for the two future hardware buttons. Open on a phone
      and drive the wizard showing on another screen. */
@@ -33,21 +43,21 @@
       <a href="/" style="color:var(--accent);font-size:.9rem">wizard →</a>
     </header>
 
-    <p class="question" id="question">connecting…</p>
+    <p class="question" id="question" role="status" aria-live="polite">connecting…</p>
 
-    <div class="pad">
-      <button class="no" data-ev="no">✕ NO</button>
-      <button class="yes" data-ev="yes">✓ YES</button>
+    <div class="pad" role="group" aria-label="Answer">
+      <button type="button" class="no" data-ev="no" aria-label="No"><span aria-hidden="true">✕</span> NO</button>
+      <button type="button" class="yes" data-ev="yes" aria-label="Yes"><span aria-hidden="true">✓</span> YES</button>
     </div>
 
-    <div class="small"><button class="ghost" data-ev="back">← undo</button></div>
+    <div class="small"><button type="button" class="ghost" data-ev="back" aria-label="Undo last choice">← undo</button></div>
   </div>
 <script>
 const questionEl = document.getElementById('question');
 let ws;
 
 function connect() {
-  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   ws.onclose = () => setTimeout(connect, 1000);
   ws.onmessage = (e) => {
     const { state, status } = JSON.parse(e.data);

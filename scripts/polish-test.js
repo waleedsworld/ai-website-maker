@@ -7,9 +7,16 @@ const fs = require('fs');
 const path = require('path');
 const { visualPolish } = require('../lib/generator');
 
-const dir = path.resolve(process.argv[2] || '');
+const arg = process.argv[2];
+if (arg === '--help' || arg === '-h') {
+  console.error('usage: polish-test.js <siteDir> [model]');
+  console.error('  Re-runs the visual polish pass on an existing site (POLISH_ROUNDS honored).');
+  process.exit(0);
+}
+const dir = path.resolve(arg || '');
 const model = process.argv[3] || 'sonnet';
-if (!fs.existsSync(path.join(dir, 'index.html'))) {
+if (!arg || !fs.existsSync(path.join(dir, 'index.html'))) {
+  console.error(arg ? `no index.html in ${dir}` : 'missing <siteDir>');
   console.error('usage: polish-test.js <siteDir> [model]');
   process.exit(1);
 }
