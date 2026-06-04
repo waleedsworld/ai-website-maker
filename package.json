@@ -1,14 +1,59 @@
 {
   "name": "ai-website-maker",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "description": "A website builder where nobody types — answer YES/NO and the AI designs, writes, illustrates and polishes a complete single-page website in minutes.",
+  "keywords": [
+    "ai",
+    "website-builder",
+    "no-code",
+    "generative-design",
+    "single-page",
+    "claude",
+    "codex",
+    "gpt",
+    "wizard",
+    "express",
+    "websocket"
+  ],
+  "homepage": "https://github.com/waleedsworld/ai-website-maker#readme",
+  "bugs": {
+    "url": "https://github.com/waleedsworld/ai-website-maker/issues"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/waleedsworld/ai-website-maker.git"
+  },
+  "license": "MIT",
+  "author": "Waleed Ajmal <82969990+waleedsworld@users.noreply.github.com>",
+  "type": "commonjs",
+  "main": "server.js",
+  "bin": {
+    "ai-website-maker": "server.js"
+  },
+  "files": [
+    "server.js",
+    "cli.js",
+    "lib/",
+    "public/",
+    "scripts/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "demo": "GEN_BACKEND=mock IMG_BACKEND=none node server.js",
+    "cli": "node cli.js",
+    "cli:demo": "node cli.js --demo",
+    "screenshot": "node scripts/screenshot.js",
+    "gen:test": "node scripts/gen-test.js",
+    "polish:test": "node scripts/polish-test.js",
+    "test": "node --test \"test/**/*.test.js\"",
+    "test:unit": "node --test test/schema.test.js test/wildcards.test.js test/mock-site.test.js test/wizard.test.js test/generator.test.js",
+    "test:e2e": "node --test test/server.e2e.test.js"
+  },
   "dependencies": {
     "express": "^5.2.1",
     "ws": "^8.21.1"
