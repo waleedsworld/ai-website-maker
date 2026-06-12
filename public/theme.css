@@ -1,0 +1,239 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   theme.css — visual-polish layer, loaded AFTER style.css.
+   Purely additive: overrides via later cascade + a few new components. Keeps
+   the base stylesheet untouched so the design lens stays self-contained.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --accent-2: #b082ff;
+  --glow-a: rgba(124, 92, 255, 0.22);
+  --glow-b: rgba(0, 212, 170, 0.14);
+  --ring: rgba(124, 92, 255, 0.55);
+  --shadow-lg: 0 24px 60px -18px rgba(0, 0, 0, 0.65);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── ambient background: two slow-drifting light wells + fine vignette ── */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: -2;
+  background:
+    radial-gradient(46% 42% at 18% 12%, var(--glow-a), transparent 60%),
+    radial-gradient(50% 46% at 84% 88%, var(--glow-b), transparent 62%);
+  filter: saturate(1.1);
+  animation: drift 24s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(120% 90% at 50% 0%, transparent 55%, rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+@keyframes drift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to   { transform: translate3d(3%, 2%, 0) scale(1.08); }
+}
+
+/* ── topbar: glassy, gradient wordmark ── */
+.topbar {
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 60%, transparent);
+}
+.brand {
+  background: linear-gradient(90deg, var(--accent), var(--yes));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: -0.01em;
+}
+.links a { position: relative; transition: color 0.18s ease; }
+.links a::after {
+  content: "";
+  position: absolute; left: 0; right: 100%; bottom: -3px; height: 2px;
+  background: var(--accent); border-radius: 2px; transition: right 0.22s var(--ease-spring);
+}
+.links a:hover::after { right: 0; }
+.conn { display: inline-flex; align-items: center; gap: 0.4rem; transition: color 0.3s ease; }
+.conn.ok { text-shadow: 0 0 12px color-mix(in srgb, var(--yes) 55%, transparent); }
+
+/* ── the floating question card ── */
+.prompt { animation: rise 0.45s var(--ease-spring); }
+.eyebrow, .category {
+  font-weight: 600;
+  color: color-mix(in srgb, var(--dim) 80%, var(--accent));
+}
+.question {
+  background: linear-gradient(180deg, var(--text), color-mix(in srgb, var(--text) 62%, var(--dim)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-wrap: balance;
+}
+
+.pick {
+  position: relative;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--panel) 92%, var(--accent) 8%), var(--panel));
+  border-color: color-mix(in srgb, var(--line) 70%, var(--accent) 30%);
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.35s var(--ease-spring), box-shadow 0.35s ease;
+  overflow: hidden;
+}
+.pick::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: radial-gradient(120% 80% at 50% -20%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.pick:hover { transform: translateY(-3px); }
+.swatch i {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 6px 14px -6px rgba(0, 0, 0, 0.6);
+  transition: transform 0.25s var(--ease-spring);
+}
+.pick:hover .swatch i { transform: translateY(-2px) scale(1.04); }
+
+/* ── progress dots: glow the active one ── */
+.dots i { transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s var(--ease-spring); }
+.dots i.now {
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 80%, transparent);
+  transform: scaleY(1.35);
+}
+.dots i.done { box-shadow: 0 0 10px color-mix(in srgb, var(--yes) 45%, transparent); }
+
+/* ── the two huge YES / NO halves ── */
+.half {
+  position: relative;
+  overflow: hidden;
+  transition: filter 0.16s ease, transform 0.16s var(--ease-spring);
+  isolation: isolate;
+}
+.half::before {
+  content: "";
+  position: absolute; inset: 0; z-index: -1;
+  opacity: 0; transition: opacity 0.25s ease;
+}
+.half.yes::before { background: radial-gradient(80% 120% at 50% 120%, color-mix(in srgb, var(--yes) 40%, transparent), transparent 70%); }
+.half.no::before  { background: radial-gradient(80% 120% at 50% 120%, color-mix(in srgb, var(--no) 40%, transparent), transparent 70%); }
+.half:hover::before { opacity: 1; }
+.half:hover { filter: brightness(1.18); transform: translateY(-2px); }
+.half:active { transform: scale(0.985); }
+.half .glyph { transition: transform 0.25s var(--ease-spring); filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35)); }
+.half:hover .glyph { transform: scale(1.12) rotate(-3deg); }
+.half.yes:hover .glyph { transform: scale(1.12) rotate(3deg); }
+/* keycap hint per half */
+.half .word::after {
+  content: attr(data-key);
+  display: inline-block;
+  margin-left: 0.6rem;
+  font-size: 0.62em;
+  font-weight: 700;
+  padding: 0.15em 0.5em;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+  opacity: 0.55;
+  vertical-align: middle;
+  letter-spacing: 0;
+}
+
+/* focus ring for keyboard users */
+.half:focus-visible,
+.undo:focus-visible,
+.pad button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--ring);
+}
+
+.undo { transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease, transform 0.18s var(--ease-spring); }
+.undo:hover { background: color-mix(in srgb, var(--panel) 80%, transparent); transform: translateY(-1px); }
+.undo:active { transform: scale(0.96); }
+
+/* ── review summary rows ── */
+.summary {
+  box-shadow: var(--shadow-lg);
+  border-color: color-mix(in srgb, var(--line) 70%, var(--accent) 20%);
+}
+.summary li { transition: background 0.18s ease; }
+.summary li:hover { background: color-mix(in srgb, var(--panel) 80%, var(--accent) 12%); }
+.summary strong { color: var(--text); }
+
+/* ── spinner: dual gradient ring ── */
+.spinner {
+  border-color: color-mix(in srgb, var(--line) 80%, transparent);
+  border-top-color: var(--accent);
+  border-right-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: 0 0 30px -6px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.elapsed { text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent); }
+
+/* ── generating pill ── */
+.gen-pill {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+}
+
+/* ── done preview iframe ── */
+.preview {
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.4s var(--ease-spring), box-shadow 0.4s ease;
+}
+.preview:hover { transform: translateY(-4px) scale(1.005); box-shadow: 0 34px 70px -20px rgba(0, 0, 0, 0.7); }
+.open {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.35rem 0.9rem; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  transition: background 0.2s ease, transform 0.2s var(--ease-spring);
+}
+.open:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); text-decoration: none; transform: translateY(-1px); }
+
+/* ═══════════ gallery ═══════════ */
+.card {
+  transition: transform 0.35s var(--ease-spring), box-shadow 0.35s ease, border-color 0.35s ease;
+  border-color: color-mix(in srgb, var(--line) 80%, transparent);
+}
+.card:hover {
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow: var(--shadow-lg);
+}
+.card .frame { position: relative; }
+/* shimmer skeleton until the iframe reports loaded (see enhance.js) */
+.card .frame::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(100deg, var(--panel) 30%, color-mix(in srgb, var(--panel) 60%, var(--line)) 50%, var(--panel) 70%);
+  background-size: 220% 100%;
+  animation: shimmer 1.4s linear infinite;
+  transition: opacity 0.5s ease;
+}
+.card.loaded .frame::after { opacity: 0; pointer-events: none; }
+@keyframes shimmer { from { background-position: 180% 0; } to { background-position: -80% 0; } }
+.card .meta .gen { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 6px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-2); font-size: 0.72rem; }
+
+[hidden] { display: none !important; }
+.empty:not([hidden]) {
+  display: flex; flex-direction: column; align-items: center; gap: 0.8rem;
+}
+.empty::before {
+  content: "✳";
+  font-size: 3rem;
+  background: linear-gradient(120deg, var(--accent), var(--yes));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+
+/* prettier scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--dim); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
