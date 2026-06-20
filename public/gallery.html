@@ -2,12 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gallery — AI Website Maker</title>
-<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🖼</text></svg>'>
+<meta name="description" content="Every single-page website the AI has generated — newest first.">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://ai-website-maker.pages.dev/gallery.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gallery — AI Website Maker">
+<meta property="og:description" content="Every single-page website the AI has generated — newest first.">
+<meta property="og:url" content="https://ai-website-maker.pages.dev/gallery.html">
+<meta property="og:image" content="https://ai-website-maker.pages.dev/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ai-website-maker.pages.dev/og-image.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="responsive.css">
+<link rel="stylesheet" href="theme.css">
 <style>
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.2rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 1.2rem; }
+  main { padding-block: 1.2rem; }
   .card { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; overflow: hidden; }
   .card iframe {
     width: 200%; height: 340px; border: 0; background: #fff;
@@ -18,6 +34,14 @@
   .card .meta .gen { color: var(--dim); }
   .card .meta .choices { color: var(--dim); font-size: .78rem; margin-top: .3rem; line-height: 1.5; }
   .card a.open { display: block; text-decoration: none; color: inherit; }
+  .card .actions { display: flex; gap: .5rem; padding: 0 1rem .9rem; }
+  .card .actions a {
+    flex: 1; text-align: center; text-decoration: none; font-size: .82rem;
+    padding: .5rem .6rem; border-radius: 8px; border: 1px solid var(--line);
+    color: var(--text); background: transparent;
+  }
+  .card .actions a.dl { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .card .actions a:hover { background: rgba(255,255,255,.06); }
   .empty { color: var(--dim); text-align: center; padding-top: 10vh; }
   #app { max-width: 1100px; }
 </style>
@@ -27,6 +51,7 @@
     <header class="topbar">
       <span class="brand">✳ Gallery</span>
       <span class="tagline">every site you've generated</span>
+      <a href="/insights.html" style="color:var(--accent);font-size:.9rem;margin-right:1rem">📊 insights</a>
       <a href="/" style="color:var(--accent);font-size:.9rem">← back to wizard</a>
     </header>
     <main>
@@ -42,19 +67,28 @@ fetch('/api/sites').then((r) => r.json()).then((sites) => {
     const picks = s.selections
       ? Object.values(s.selections).map((v) => [].concat(v).join('+')).join(' · ')
       : '';
+    const label = `Open generated site from ${when}${s.generator ? ` (${s.generator})` : ''}`;
     return `
       <div class="card">
-        <a class="open" href="${s.url}" target="_blank">
-          <div class="frame"><iframe src="${s.url}" loading="lazy" title="${s.id}"></iframe></div>
+        <a class="open" href="${s.url}" target="_blank" rel="noopener" aria-label="${label}">
+          <div class="frame"><iframe src="${s.url}" loading="lazy" tabindex="-1" aria-hidden="true" title="Preview thumbnail"></iframe></div>
           <div class="meta">
             <div>${when}</div>
             <div class="gen">${s.generator || ''}</div>
             <div class="choices">${picks}</div>
           </div>
         </a>
+        <div class="actions">
+          <a href="${s.url}" target="_blank">Open ↗</a>
+          <a class="dl" href="/api/sites/${s.id}/export" download title="Download a deployable ZIP (index.html + assets)">Download ZIP ↓</a>
+        </div>
       </div>`;
   }).join('');
+}).catch(() => {
+  document.getElementById('empty').hidden = false;
+  document.getElementById('empty').textContent = 'Could not load the gallery.';
 });
 </script>
+<script src="enhance.js"></script>
 </body>
 </html>
