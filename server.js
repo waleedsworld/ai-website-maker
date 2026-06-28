@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // AI Website Maker — a website builder driven entirely by YES/NO choices.
 //
 // Input sources (browser now, two hardware buttons later) all speak the same
@@ -12,6 +13,23 @@ const express = require('express');
 const { WebSocketServer } = require('ws');
 const { Wizard } = require('./lib/wizard');
 const { generateSite, speculativeStart, speculativeFinish, speculativeDiscard, SITES_DIR } = require('./lib/generator');
+const { buildSiteZip } = require('./lib/export');
+const { computeInsights } = require('./lib/insights');
+
+// Read every finished site's choices.json off disk (newest first). Shared by
+// the gallery and insights routes.
+function readSites() {
+  try {
+    return fs.readdirSync(SITES_DIR)
+      .filter((d) => fs.existsSync(path.join(SITES_DIR, d, 'index.html')))
+      .map((d) => {
+        let meta = {};
+        try { meta = JSON.parse(fs.readFileSync(path.join(SITES_DIR, d, 'choices.json'), 'utf8')); } catch {}
+        return { id: d, url: `/sites/${d}/`, ...meta };
+      })
+      .sort((a, b) => (b.createdAt || b.id).localeCompare(a.createdAt || a.id));
+  } catch { return []; }
+}
 
 const PORT = Number(process.env.PORT || 3000);
 
@@ -97,21 +115,30 @@ app.post('/api/sites/:id/skip', (req, res) => {
   res.json({ ok: true });
 });
 
-// Gallery: every previously generated site, newest first.
-app.get('/api/sites', (_req, res) => {
-  let entries = [];
+// Export a generated site as a clean, deployable ZIP (index.html + assets/,
+// the live image-loader widget stripped) so it can be hosted anywhere.
+app.get('/api/sites/:id/export', (req, res) => {
+  const { id } = req.params;
+  const dir = path.join(SITES_DIR, id);
+  if (!/^site-[A-Za-z0-9-]+$/.test(id) || !fs.existsSync(path.join(dir, 'index.html'))) {
+    return res.status(404).json({ ok: false, error: 'site not found' });
+  }
   try {
-    entries = fs.readdirSync(SITES_DIR)
-      .filter((d) => fs.existsSync(path.join(SITES_DIR, d, 'index.html')))
-      .map((d) => {
-        let meta = {};
-        try { meta = JSON.parse(fs.readFileSync(path.join(SITES_DIR, d, 'choices.json'), 'utf8')); } catch {}
-        return { id: d, url: `/sites/${d}/`, ...meta };
-      })
-      .sort((a, b) => (b.createdAt || b.id).localeCompare(a.createdAt || a.id));
-  } catch { /* no sites yet */ }
-  res.json(entries);
+    const { buffer, filename } = buildSiteZip(dir, id);
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Length', buffer.length);
+    res.end(buffer);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: String(err.message || err) });
+  }
 });
+
+// Gallery: every previously generated site, newest first.
+app.get('/api/sites', (_req, res) => res.json(readSites()));
+
+// Insights: aggregate stats across every generated site for the dashboard.
+app.get('/api/insights', (_req, res) => res.json(computeInsights(readSites())));
 
 server.listen(PORT, () => {
   console.log(`AI Website Maker running at http://localhost:${PORT}`);

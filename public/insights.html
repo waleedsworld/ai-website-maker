@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insights — AI Website Maker</title>
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">📊</text></svg>'>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { overflow: auto; }
+  #app { max-width: 1080px; width: 100%; margin: 0 auto; padding: 0 1.2rem 4rem; }
+  main { padding-top: 1.4rem; }
+
+  .hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.6rem; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.2rem; }
+  .stat .num { font-size: 2.2rem; font-weight: 800; letter-spacing: -.02em; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .stat .lbl { color: var(--dim); font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; margin-top: .25rem; }
+
+  .signature {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--panel)), var(--panel));
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+    border-radius: 16px; padding: 1.3rem 1.5rem; margin-bottom: 1.8rem;
+  }
+  .signature .cap { color: var(--dim); font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; }
+  .signature .combo { font-size: 1.5rem; font-weight: 800; margin-top: .35rem; line-height: 1.2; }
+  .signature .combo em { font-style: normal; color: var(--accent); }
+  .signature .sub { color: var(--dim); font-size: .85rem; margin-top: .3rem; }
+
+  .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.3rem; }
+  .panel h2 { font-size: .95rem; font-weight: 700; margin-bottom: 1rem; }
+  .panel h2 .multi { color: var(--dim); font-weight: 400; font-size: .78rem; margin-left: .4rem; }
+
+  .bars { display: flex; flex-direction: column; gap: .6rem; }
+  .row { display: grid; grid-template-columns: 8.5rem 1fr auto; align-items: center; gap: .7rem; }
+  .row .name { font-size: .85rem; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .track { height: 12px; background: color-mix(in srgb, var(--bg) 60%, var(--line)); border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 999px; background: var(--accent); min-width: 3px; transition: width .5s cubic-bezier(.2,.7,.2,1); }
+  .row .val { font-size: .82rem; color: var(--dim); font-variant-numeric: tabular-nums; min-width: 1.4rem; text-align: right; }
+  .swatch-mini { display: inline-flex; gap: 3px; margin-right: .4rem; vertical-align: middle; }
+  .swatch-mini i { width: 10px; height: 10px; border-radius: 3px; }
+
+  /* activity sparkline */
+  .spark { display: flex; align-items: flex-end; gap: 4px; height: 90px; }
+  .spark .bar { flex: 1; min-width: 6px; background: color-mix(in srgb, var(--accent) 55%, var(--panel)); border-radius: 4px 4px 0 0; position: relative; }
+  .spark .bar:hover { background: var(--accent); }
+  .spark-labels { display: flex; justify-content: space-between; color: var(--dim); font-size: .72rem; margin-top: .5rem; }
+
+  .empty { color: var(--dim); text-align: center; padding-top: 12vh; }
+  .full { grid-column: 1 / -1; }
+  a.back { color: var(--accent); font-size: .9rem; text-decoration: none; }
+</style>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar" style="background:transparent">
+      <span class="brand">📊 Insights</span>
+      <span class="links"></span>
+      <a class="back" href="/gallery.html">gallery</a>
+      <a class="back" href="/" style="margin-left:1rem">← wizard</a>
+    </header>
+    <main id="main">
+      <p class="empty" id="empty" hidden>No sites yet — build one and your stats appear here.</p>
+    </main>
+  </div>
+<script>
+// Palette swatches mirror lib/schema.js so palette bars carry their colors.
+const PALETTE_SWATCH = {
+  ocean:  ['#0a2540', '#1b6ca8', '#7fd1e0'],
+  sunset: ['#2d1b3d', '#e85d47', '#ffb677'],
+  forest: ['#1a2f23', '#4a7c59', '#d9c5a0'],
+  mono:   ['#111111', '#555555', '#f2f2f2'],
+  candy:  ['#7c5cbf', '#f78fb3', '#a8e6cf'],
+};
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function fmtDur(s) {
+  if (s == null) return '—';
+  return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
+}
+
+function barRows(options, catId) {
+  const max = Math.max(1, ...options.map((o) => o.count));
+  return options.map((o) => {
+    const sw = catId === 'palette' && PALETTE_SWATCH[o.id]
+      ? `<span class="swatch-mini">${PALETTE_SWATCH[o.id].map((c) => `<i style="background:${c}"></i>`).join('')}</span>` : '';
+    return `<div class="row">
+      <span class="name">${sw}${esc(o.label)}</span>
+      <span class="track"><span class="fill" style="width:${(o.count / max) * 100}%"></span></span>
+      <span class="val">${o.count}</span>
+    </div>`;
+  }).join('');
+}
+
+function simpleRows(items) {
+  const max = Math.max(1, ...items.map((i) => i.count));
+  return items.map((i) => `<div class="row">
+    <span class="name">${esc(i.id)}</span>
+    <span class="track"><span class="fill" style="width:${(i.count / max) * 100}%"></span></span>
+    <span class="val">${i.count}</span>
+  </div>`).join('');
+}
+
+function timelinePanel(timeline) {
+  if (!timeline.length) return '';
+  const max = Math.max(1, ...timeline.map((t) => t.count));
+  const bars = timeline.map((t) =>
+    `<div class="bar" style="height:${(t.count / max) * 100}%" title="${t.day}: ${t.count}"></div>`).join('');
+  const first = timeline[0].day, last = timeline[timeline.length - 1].day;
+  return `<div class="panel full">
+    <h2>Build activity</h2>
+    <div class="spark">${bars}</div>
+    <div class="spark-labels"><span>${first}</span><span>${last}</span></div>
+  </div>`;
+}
+
+fetch('/api/insights').then((r) => r.json()).then((d) => {
+  const main = document.getElementById('main');
+  if (!d.total) { document.getElementById('empty').hidden = false; return; }
+
+  const sig = d.signature && d.signature.parts.length
+    ? `<div class="signature">
+        <div class="cap">Your signature combo</div>
+        <div class="combo">${d.signature.parts.map((p) => `<em>${esc(p)}</em>`).join(' · ')}</div>
+        <div class="sub">chosen together ${d.signature.count} time${d.signature.count === 1 ? '' : 's'}</div>
+      </div>` : '';
+
+  const hero = `<div class="hero">
+    <div class="stat"><div class="num">${d.total}</div><div class="lbl">Sites built</div></div>
+    <div class="stat"><div class="num">${fmtDur(d.build.avgSeconds)}</div><div class="lbl">Avg build</div></div>
+    <div class="stat"><div class="num">${fmtDur(d.build.fastest)}</div><div class="lbl">Fastest</div></div>
+    <div class="stat"><div class="num">${d.categories.find((c) => c.id === 'siteType')?.options.length || 0}</div><div class="lbl">Site types tried</div></div>
+  </div>`;
+
+  const catPanels = d.categories.filter((c) => c.options.length).map((c) =>
+    `<div class="panel">
+      <h2>${esc(c.title)}${c.multi ? '<span class="multi">multi</span>' : ''}</h2>
+      <div class="bars">${barRows(c.options, c.id)}</div>
+    </div>`).join('');
+
+  const modelPanel = d.models.length
+    ? `<div class="panel"><h2>Speed setting</h2><div class="bars">${simpleRows(d.models)}</div></div>` : '';
+  const genPanel = d.generators.length
+    ? `<div class="panel"><h2>Generator used</h2><div class="bars">${simpleRows(d.generators)}</div></div>` : '';
+
+  main.innerHTML = hero + sig +
+    `<div class="panels">${catPanels}${modelPanel}${genPanel}${timelinePanel(d.timeline)}</div>`;
+}).catch(() => { document.getElementById('empty').hidden = false; });
+</script>
+</body>
+</html>
