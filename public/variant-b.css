@@ -1,0 +1,99 @@
+/* ==========================================================================
+   Landing A/B — Variant B ("editorial" hero)
+   Activated only when the page is loaded with ?variant=b (variant-b.js adds
+   `body.variant-b`). Variant A is the untouched default in style.css.
+
+   Variant B restyles ONLY the first screen the visitor lands on (the setup /
+   speed step — the app's de-facto hero): a left-aligned editorial layout with
+   a big statement headline, supporting subcopy, and a restyled CTA row. Every
+   later wizard phase falls through to the default look.
+   ========================================================================== */
+
+/* A small floating pill that flips between the two landing variants so the
+   A/B toggle is discoverable (and easy to QA). Always present. */
+.variant-switch {
+  position: fixed; bottom: 1rem; left: 1rem; z-index: 50;
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: .35rem .8rem; font-size: .74rem; color: var(--dim);
+  text-decoration: none; backdrop-filter: blur(6px);
+}
+.variant-switch:hover { color: var(--text); border-color: var(--dim); }
+.variant-switch b { color: var(--accent); font-weight: 700; }
+
+/* ---- Variant B landing overrides (setup phase only) ---------------------- */
+
+body.variant-b .screen.is-landing-b { background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 60%),
+    var(--bg); }
+
+body.variant-b .screen.is-landing-b .prompt {
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+  max-width: 60rem;
+  margin: 0 auto;
+  width: 100%;
+  padding: 2rem clamp(1.5rem, 6vw, 5rem);
+  gap: 1.4rem;
+}
+
+/* the big B-variant statement headline */
+.vb-kicker {
+  display: inline-flex; align-items: center; gap: .55rem;
+  color: var(--accent); font-size: .8rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .16em;
+}
+.vb-kicker::before {
+  content: ""; width: 26px; height: 2px; background: var(--accent); display: inline-block;
+}
+.vb-headline {
+  font-size: clamp(2.4rem, 7vw, 5rem); font-weight: 800; line-height: .98;
+  letter-spacing: -.03em; max-width: 18ch; margin: 0;
+}
+.vb-headline .grad {
+  background: linear-gradient(90deg, var(--accent), var(--yes));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.vb-sub { color: var(--dim); font-size: clamp(1rem, 2vw, 1.2rem); max-width: 46ch; line-height: 1.5; }
+
+/* the speed pick, restyled as an inline chip row instead of a centered card */
+body.variant-b .screen.is-landing-b .pick {
+  flex-direction: row; align-items: center; gap: 1rem;
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  border-radius: 999px; padding: .7rem 1.3rem; min-width: 0;
+}
+body.variant-b .screen.is-landing-b .pick-label { font-size: 1.15rem; }
+body.variant-b .screen.is-landing-b .pick-hint { font-size: .85rem; }
+body.variant-b .screen.is-landing-b .dots { align-self: flex-start; }
+
+/* CTA row: pill buttons, primary accent-filled, sitting inline under the hero
+   instead of the full-height split halves */
+body.variant-b .screen.is-landing-b .choice {
+  height: auto; min-height: 0; gap: 1rem;
+  padding: .5rem clamp(1.5rem, 6vw, 5rem) 2.5rem;
+  max-width: 60rem; margin: 0 auto; width: 100%;
+  justify-content: flex-start;
+}
+body.variant-b .screen.is-landing-b .half {
+  flex: none; border-radius: 999px; padding: 1rem 2rem;
+  flex-direction: row; gap: .6rem; min-width: 0;
+}
+body.variant-b .screen.is-landing-b .half .glyph { font-size: 1.1rem; }
+body.variant-b .screen.is-landing-b .half .word {
+  font-size: 1rem; text-transform: none; letter-spacing: 0;
+}
+body.variant-b .screen.is-landing-b .half.yes {
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, var(--yes)));
+  color: #fff; box-shadow: 0 8px 26px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+body.variant-b .screen.is-landing-b .half.no {
+  background: transparent; border: 1px solid var(--line); color: var(--dim);
+}
+body.variant-b .screen.is-landing-b .half.no:hover { color: var(--text); filter: none; border-color: var(--dim); }
+
+@media (max-width: 560px) {
+  body.variant-b .screen.is-landing-b .choice { flex-direction: column; align-items: stretch; }
+  body.variant-b .screen.is-landing-b .half { justify-content: center; }
+}
