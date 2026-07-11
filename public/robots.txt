@@ -1,0 +1,10 @@
+# AI Website Maker
+# If you self-host under a different domain, update the Sitemap URL below.
+User-agent: *
+Allow: /$
+Allow: /gallery.html
+Allow: /remote.html
+Disallow: /api/
+Disallow: /sites/
+
+Sitemap: https://ai-website-maker.pages.dev/sitemap.xml

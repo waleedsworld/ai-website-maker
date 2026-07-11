@@ -2,22 +2,74 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Website Maker</title>
-<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">✳</text></svg>'>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Website Maker — a website builder where nobody types</title>
+<meta name="description" content="Answer YES/NO questions and the AI designs, writes, illustrates and polishes a complete, Pinterest-worthy single-page website in minutes. Two buttons, no typing.">
+<meta name="keywords" content="AI website builder, no-code, generative design, single-page website, yes/no wizard, Claude, GPT">
+<meta name="author" content="Waleed Ajmal">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://ai-website-maker.pages.dev/">
+
+<!-- Favicons -->
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI Website Maker">
+<meta property="og:title" content="AI Website Maker — a website builder where nobody types">
+<meta property="og:description" content="Answer YES/NO and the AI designs, writes, illustrates and polishes a complete, Pinterest-worthy single-page website in minutes.">
+<meta property="og:url" content="https://ai-website-maker.pages.dev/">
+<meta property="og:image" content="https://ai-website-maker.pages.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI Website Maker — answer YES / NO and the AI builds the site.">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Website Maker — a website builder where nobody types">
+<meta name="twitter:description" content="Answer YES/NO and the AI designs, writes, illustrates and polishes a complete single-page website in minutes.">
+<meta name="twitter:image" content="https://ai-website-maker.pages.dev/og-image.png">
+<meta name="twitter:image:alt" content="AI Website Maker — answer YES / NO and the AI builds the site.">
+
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="responsive.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="variant-b.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "AI Website Maker",
+  "url": "https://ai-website-maker.pages.dev/",
+  "description": "A website builder driven entirely by YES/NO choices. The AI designs, writes, illustrates and polishes a complete single-page website in minutes.",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any (Node.js 22+)",
+  "author": { "@type": "Person", "name": "Waleed Ajmal" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
 </head>
-<body>
+<body class="wizard">
+  <a class="sr-only" href="#stage">Skip to main content</a>
   <header class="topbar">
     <span class="brand">✳ AI Website Maker</span>
-    <nav class="links">
+    <nav class="links" aria-label="Primary">
       <a href="/gallery.html">gallery</a>
+      <a href="/insights.html">insights</a>
       <a href="/remote.html">remote</a>
     </nav>
-    <span id="conn" class="conn">connecting…</span>
+    <span id="conn" class="conn" role="status" aria-live="polite">connecting…</span>
   </header>
 
-  <main id="stage"><!-- rendered from server state by app.js --></main>
+  <main id="stage" tabindex="-1"><!-- rendered from server state by app.js --></main>
+  <script src="variant-b.js"></script>
   <script src="app.js"></script>
+  <script src="enhance.js"></script>
 </body>
 </html>
