@@ -32,10 +32,10 @@ const wizard = new Wizard({
         onStatus: (msg) => { statusLine = msg; broadcast(); },
       });
     } finally {
-      statusLine = null;
-      queueMicrotask(broadcast); // wizard settles to done/error right after
+      statusLine = null; // wizard fires onChange -> broadcast right after
     }
   },
+  onChange: () => broadcast(),
 });
 
 function stateMessage() {
