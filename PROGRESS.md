@@ -89,7 +89,8 @@ button answers. Most reusable pieces:
 ## Next steps
 
 - [ ] Decide what to reuse from the old project's assets
-- [ ] Test real `claude` CLI generation end-to-end (only mock verified so far)
+- [x] Test real `claude` CLI generation end-to-end (verified 2026-07-15: 30KB
+      single-file site, honors choices, ~60s; codex backend still untested)
 - [ ] Maybe: gallery page of previously generated sites (`sites/` already keeps them)
 - [ ] Phase 2: pin down ESP32 interaction model with the user, then firmware
 
