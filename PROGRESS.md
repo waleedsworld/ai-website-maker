@@ -69,7 +69,11 @@ Already ported out of the archive: the design-system prompt
 
 ## Next steps
 
-- [ ] Verify the two-stage output quality (placeholders → SVG fill)
+- [x] Two-stage pipeline verified 2026-07-15: stage 1 designs with
+      placeholders; parallel per-image SVG calls (3 concurrent, one retry)
+      filled 4/6 on first attempt — see sites/site-2026-07-15T00-42-30-706Z.
+- [ ] Eyeball the SVG artwork quality in a browser and tune the illustration
+      prompt if it looks weak
 - [ ] Maybe: fill images progressively (site is already previewable after
       stage 1 — `index.html` is written before the image pass)
 - [ ] Phase 2: pin down hardware with the user
