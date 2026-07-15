@@ -1,0 +1,9 @@
+node_modules/
+sites/
+.env
+.DS_Store
+*.swp
+__pycache__/
+.pytest_cache/
+.state/
+.codex-runs/
