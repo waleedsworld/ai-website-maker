@@ -39,7 +39,7 @@ function render() {
         `<span class="dot ${i < state.stepIndex ? 'done' : i === state.stepIndex ? 'current' : ''}"></span>`).join('')
     : '';
 
-  if (state.phase === 'choosing') renderQuestion();
+  if (state.phase === 'setup' || state.phase === 'choosing') renderQuestion();
   else if (state.phase === 'review') renderReview();
   else if (state.phase === 'generating') renderGenerating();
   else if (state.phase === 'done') renderDone();
@@ -73,6 +73,7 @@ function renderReview() {
   stage.innerHTML = `
     <h1 class="q">${state.question}</h1>
     <ul class="summary">
+      <li><span>Speed</span><strong>${state.model}</strong></li>
       ${state.summary.map((s) => `<li><span>${s.title}</span><strong>${s.picked.join(', ') || '—'}</strong></li>`).join('')}
     </ul>
     ${yesNo('Build it', 'Start over')}

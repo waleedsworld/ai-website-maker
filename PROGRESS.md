@@ -32,6 +32,15 @@ check `sites/` for its output if this session ended before it landed.
 - Old project files live untouched in `_archive/` (gitignored). Delete when
   no longer needed.
 
+## Model/speed selection (2026-07-15)
+
+Generation defaults to the **fast/small model (Haiku)**. The wizard opens with
+a `setup` phase asking speed as a yes/no step (Fast/Balanced/Best →
+haiku/sonnet/opus, `MODELS` in lib/wizard.js). The pick threads through
+`onGenerate({selections, model})` → `generateSite(.., {model})` → `runCli(..,
+model)` which passes `--model` to both the claude and codex CLIs, for both the
+HTML and image stages. Stored in each site's choices.json.
+
 ## Input abstraction (the hardware contract)
 
 Events: `{"type":"yes"}` `{"type":"no"}` `{"type":"back"}` `{"type":"reset"}`

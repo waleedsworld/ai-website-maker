@@ -3,11 +3,14 @@
 A website builder where you never type — you answer **yes/no questions** and
 the AI builds a single-page site from your answers.
 
-The wizard proposes one option at a time ("Pick a vibe — *Minimal*?"). **Yes**
-accepts it, **no** proposes the next option. After the six categories (site
-type, vibe, palette, typography, layout, sections) one last yes builds the
-site: a local coding CLI designs the HTML with image placeholders, then a
+First you pick a generation **speed** (Fast/Balanced/Best → Haiku/Sonnet/Opus).
+Then the wizard proposes one option at a time ("Pick a vibe — *Minimal*?"):
+**yes** accepts it, **no** proposes the next option. After the six categories
+(site type, vibe, palette, typography, layout, sections) one last yes builds
+the site: the chosen model designs the HTML with image placeholders, then a
 second pass draws each image and fills them in.
+
+The default speed is **Fast (Haiku)** — quickest, ~1 min per CLI call.
 
 ## Run
 
@@ -42,6 +45,7 @@ The wizard state machine lives on the server (`lib/wizard.js`); browsers are
 dumb renderers. Every input source sends the same events —
 `{"type":"yes"}` `{"type":"no"}` `{"type":"back"}` `{"type":"reset"}` — over
 WebSocket (`/ws`) or `POST /api/input`, and receives full-state broadcasts.
+The speed pick is just the first yes/no step, so two buttons drive it too.
 
 That means physical hardware (ESP with two buttons) can drive the wizard
 later by POSTing two JSON events — no changes to the app. `PROGRESS.md`

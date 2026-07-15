@@ -26,9 +26,10 @@ const wss = new WebSocketServer({ server, path: '/ws' });
 let statusLine = null; // transient progress message while generating
 
 const wizard = new Wizard({
-  onGenerate: async ({ selections }) => {
+  onGenerate: async ({ selections, model }) => {
     try {
       return await generateSite(selections, {
+        model,
         onStatus: (msg) => { statusLine = msg; broadcast(); },
       });
     } finally {
