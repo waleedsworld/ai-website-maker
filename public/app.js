@@ -1,6 +1,5 @@
-// Dumb renderer of server-side wizard state. All interaction — mouse or
-// keyboard — is translated into the shared input-event vocabulary and sent
-// over the same WebSocket an ESP32 will use later. No local wizard logic.
+// Dumb renderer of server-side wizard state. Clicks and keyboard both send
+// the same yes/no events over the WebSocket future hardware buttons will use.
 
 const stage = document.getElementById('stage');
 const progressEl = document.getElementById('progress');
@@ -24,75 +23,61 @@ function connect() {
   };
 }
 
-function send(event) {
-  if (ws && ws.readyState === 1) ws.send(JSON.stringify(event));
+function send(type) {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type }));
 }
 
 document.addEventListener('keydown', (e) => {
-  const map = {
-    ArrowUp: { type: 'nav', dir: 'up' },
-    ArrowDown: { type: 'nav', dir: 'down' },
-    Enter: { type: 'select' },
-    ' ': { type: 'confirm' },
-    Escape: { type: 'back' },
-  };
+  const map = { y: 'yes', ArrowRight: 'yes', Enter: 'yes', n: 'no', ArrowLeft: 'no', Escape: 'back' };
   if (map[e.key]) { e.preventDefault(); send(map[e.key]); }
 });
 
 function render() {
   if (!state) return;
-  renderProgress();
-  if (state.phase === 'choosing') renderStep();
+  progressEl.innerHTML = state.phase === 'choosing'
+    ? Array.from({ length: state.totalSteps }, (_, i) =>
+        `<span class="dot ${i < state.stepIndex ? 'done' : i === state.stepIndex ? 'current' : ''}"></span>`).join('')
+    : '';
+
+  if (state.phase === 'choosing') renderQuestion();
   else if (state.phase === 'review') renderReview();
   else if (state.phase === 'generating') renderGenerating();
   else if (state.phase === 'done') renderDone();
-  else if (state.phase === 'error') renderError();
+  else renderError();
 }
 
-function renderProgress() {
-  const dots = [];
-  for (let i = 0; i < state.totalSteps; i++) {
-    const cls = i < state.stepIndex ? 'done' : i === state.stepIndex && state.phase === 'choosing' ? 'current' : '';
-    dots.push(`<span class="dot ${cls}"></span>`);
-  }
-  progressEl.innerHTML = state.phase === 'choosing' || state.phase === 'review' ? dots.join('') : '';
-}
-
-function renderStep() {
-  const cat = state.category;
-  const picked = [].concat(state.selections[cat.id] || []);
-  stage.innerHTML = `
-    <h1 class="q">${cat.title}</h1>
-    ${cat.multi ? '<p class="sub">Toggle any, then Continue</p>' : ''}
-    <ul class="options">
-      ${cat.options.map((o, i) => `
-        <li class="option ${i === state.highlighted ? 'hl' : ''} ${picked.includes(o.id) ? 'picked' : ''}"
-            data-index="${i}">
-          ${o.swatch ? `<span class="swatch">${o.swatch.map((c) => `<i style="background:${c}"></i>`).join('')}</span>` : ''}
-          <span class="label">${o.label}</span>
-          ${o.hint ? `<span class="hint">${o.hint}</span>` : ''}
-          ${cat.multi ? `<span class="tick">${picked.includes(o.id) ? '✓' : ''}</span>` : ''}
-        </li>`).join('')}
-    </ul>
-    <div class="actions">
-      ${state.stepIndex > 0 ? '<button data-ev="back">← Back</button>' : ''}
-      ${cat.multi ? '<button class="primary" data-ev="confirm">Continue →</button>' : ''}
+function yesNo(yesLabel = 'Yes', noLabel = 'No') {
+  return `
+    <div class="yesno">
+      <button class="no" data-ev="no">✕ ${noLabel}</button>
+      <button class="yes" data-ev="yes">✓ ${yesLabel}</button>
     </div>`;
-  bindOptions();
+}
+
+function renderQuestion() {
+  const o = state.option;
+  stage.innerHTML = `
+    <p class="crumb">${state.category}</p>
+    <h1 class="q">${state.question}</h1>
+    <div class="card">
+      ${o.swatch ? `<span class="swatch">${o.swatch.map((c) => `<i style="background:${c}"></i>`).join('')}</span>` : ''}
+      <span class="label">${o.label}</span>
+      ${o.hint ? `<span class="hint">${o.hint}</span>` : ''}
+    </div>
+    ${yesNo('Yes', 'No, next option')}
+    <div class="actions"><button class="ghost" data-ev="back">← undo</button></div>`;
+  bind();
 }
 
 function renderReview() {
   stage.innerHTML = `
-    <h1 class="q">Ready to build</h1>
+    <h1 class="q">${state.question}</h1>
     <ul class="summary">
       ${state.summary.map((s) => `<li><span>${s.title}</span><strong>${s.picked.join(', ') || '—'}</strong></li>`).join('')}
     </ul>
-    <ul class="options review-opts">
-      <li class="option ${state.highlighted === 0 ? 'hl' : ''}" data-index="0"><span class="label">✨ Generate my site</span></li>
-      <li class="option ${state.highlighted === 1 ? 'hl' : ''}" data-index="1"><span class="label">Start over</span></li>
-    </ul>
-    <div class="actions"><button data-ev="back">← Back</button></div>`;
-  bindOptions();
+    ${yesNo('Build it', 'Start over')}
+    <div class="actions"><button class="ghost" data-ev="back">← undo</button></div>`;
+  bind();
 }
 
 function renderGenerating() {
@@ -111,12 +96,11 @@ function renderDone() {
       <h1 class="q">Your site is ready 🎉</h1>
       <p class="sub">generated by: ${generator}</p>
       <iframe src="${url}" title="Generated site preview"></iframe>
-      <div class="actions">
-        <a class="primary btn" href="${url}" target="_blank">Open full size ↗</a>
-        <button data-ev="reset">Make another</button>
-      </div>
+      <p class="sub" style="margin-top:1rem">${state.question}</p>
+      ${yesNo('Yes, new site', 'Keep viewing')}
+      <div class="actions"><a class="btn" href="${url}" target="_blank">Open full size ↗</a></div>
     </div>`;
-  bindOptions();
+  bind();
 }
 
 function renderError() {
@@ -124,17 +108,14 @@ function renderError() {
     <div class="center">
       <h1 class="q">Something went wrong</h1>
       <p class="sub">${state.error || ''}</p>
-      <div class="actions"><button class="primary" data-ev="reset">Start over</button></div>
+      ${yesNo('Start over', 'Wait')}
     </div>`;
-  bindOptions();
+  bind();
 }
 
-function bindOptions() {
-  stage.querySelectorAll('.option').forEach((el) => {
-    el.addEventListener('click', () => send({ type: 'choose', index: Number(el.dataset.index) }));
-  });
+function bind() {
   stage.querySelectorAll('[data-ev]').forEach((el) => {
-    el.addEventListener('click', () => send({ type: el.dataset.ev }));
+    el.addEventListener('click', () => send(el.dataset.ev));
   });
 }
 

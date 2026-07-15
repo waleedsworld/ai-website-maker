@@ -1,9 +1,9 @@
-// AI Website Maker — choices-only wizard server.
+// AI Website Maker — a website builder driven entirely by YES/NO choices.
 //
-// Input sources (browser now, ESP32 later) all speak the same protocol:
+// Input sources (browser now, two hardware buttons later) all speak the same
+// protocol — see lib/wizard.js for the event vocabulary:
 //   WebSocket ws://host:3000/ws  — send input events, receive state broadcasts
-//   POST /api/input              — same events over plain HTTP (fire-and-forget)
-// See lib/wizard.js for the event vocabulary.
+//   POST /api/input              — same events over plain HTTP
 
 const fs = require('fs');
 const path = require('path');
@@ -23,15 +23,18 @@ app.use('/sites', express.static(SITES_DIR));
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });
 
-let statusLine = null; // transient progress message during generation
+let statusLine = null; // transient progress message while generating
 
 const wizard = new Wizard({
   onGenerate: async ({ selections }) => {
-    const result = await generateSite(selections, {
-      onStatus: (msg) => { statusLine = msg; broadcast(); },
-    });
-    statusLine = null;
-    return result;
+    try {
+      return await generateSite(selections, {
+        onStatus: (msg) => { statusLine = msg; broadcast(); },
+      });
+    } finally {
+      statusLine = null;
+      queueMicrotask(broadcast); // wizard settles to done/error right after
+    }
   },
 });
 
@@ -47,15 +50,8 @@ function broadcast() {
 }
 
 function handleInput(event) {
-  wizard.handleInput(event || {});
+  wizard.handleInput(event);
   broadcast();
-  // generation is async — rebroadcast when it settles
-  if (wizard.phase === 'generating') {
-    const poll = setInterval(() => {
-      broadcast();
-      if (wizard.phase !== 'generating') clearInterval(poll);
-    }, 1000);
-  }
 }
 
 wss.on('connection', (ws) => {
@@ -65,7 +61,6 @@ wss.on('connection', (ws) => {
   });
 });
 
-// HTTP variant of the same abstraction — an ESP32 can POST {"type":"select"}.
 app.post('/api/input', (req, res) => {
   handleInput(req.body);
   res.json({ ok: true, state: wizard.getState() });
@@ -85,11 +80,11 @@ app.get('/api/sites', (_req, res) => {
         return { id: d, url: `/sites/${d}/`, ...meta };
       })
       .sort((a, b) => (b.createdAt || b.id).localeCompare(a.createdAt || a.id));
-  } catch { /* no sites dir yet */ }
+  } catch { /* no sites yet */ }
   res.json(entries);
 });
 
 server.listen(PORT, () => {
   console.log(`AI Website Maker running at http://localhost:${PORT}`);
-  console.log(`Generator backend: ${process.env.GEN_BACKEND || 'claude'} (set GEN_BACKEND=mock|claude|codex)`);
+  console.log(`Backends — site: ${process.env.GEN_BACKEND || 'claude'} (GEN_BACKEND=claude|codex|mock), images: ${process.env.IMG_BACKEND || 'cli'} (IMG_BACKEND=cli|openai|none)`);
 });

@@ -6,65 +6,61 @@
 <title>Remote — AI Website Maker</title>
 <link rel="stylesheet" href="style.css">
 <style>
-  /* Software stand-in for the future hardware controller. Every button sends
-     the same input events an ESP would — open this on a phone and drive the
-     wizard showing on another screen. */
+  /* Software stand-in for the two future hardware buttons. Open on a phone
+     and drive the wizard showing on another screen. */
   #app { max-width: 420px; }
-  .pad { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .8rem; margin-top: 1.5rem; }
+  .question { text-align: center; min-height: 4.2em; margin-top: 1rem; }
+  .question strong { font-size: 1.15rem; }
+  .question .opt { color: var(--dim); display: block; margin-top: .3rem; }
+  .pad { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
   .pad button {
-    aspect-ratio: 1; font-size: 1.5rem; border-radius: 16px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
+    font: inherit; font-weight: 800; font-size: 1.6rem; color: var(--text);
+    border-radius: 20px; padding: 3.2rem 0; cursor: pointer;
     touch-action: manipulation; user-select: none;
   }
-  .pad button small { font-size: .65rem; color: var(--dim); letter-spacing: .05em; text-transform: uppercase; }
-  .pad button:active { transform: scale(.95); border-color: var(--accent); }
-  .pad .wide { grid-column: span 3; aspect-ratio: auto; padding: 1.1rem; }
-  .status { text-align: center; color: var(--dim); font-size: .85rem; margin-top: 1.4rem; min-height: 2.6em; }
-  .status strong { color: var(--text); }
+  .pad .no { background: color-mix(in srgb, var(--no) 20%, var(--panel)); border: 2px solid var(--no); }
+  .pad .yes { background: color-mix(in srgb, var(--yes) 22%, var(--panel)); border: 2px solid var(--yes); }
+  .pad button:active { transform: scale(.95); }
+  .small { text-align: center; margin-top: 1.4rem; }
 </style>
 </head>
 <body>
   <div id="app">
     <header class="topbar">
       <span class="brand">🎛 Remote</span>
-      <span class="tagline">hardware stand-in</span>
+      <span class="tagline">two buttons, like the hardware</span>
       <a href="/" style="color:var(--accent);font-size:.9rem">wizard →</a>
     </header>
 
+    <p class="question" id="question">connecting…</p>
+
     <div class="pad">
-      <button data-ev='{"type":"back"}'>←<small>back</small></button>
-      <button data-ev='{"type":"nav","dir":"up"}'>▲<small>up</small></button>
-      <button data-ev='{"type":"reset"}'>⟳<small>reset</small></button>
-      <button class="wide" data-ev='{"type":"select"}' style="background:var(--accent);border-color:var(--accent)">●<small>select</small></button>
-      <button data-ev='{"type":"confirm"}' style="grid-column:1">✔<small>confirm</small></button>
-      <button data-ev='{"type":"nav","dir":"down"}'>▼<small>down</small></button>
-      <button disabled style="opacity:.25">·<small>spare</small></button>
+      <button class="no" data-ev="no">✕ NO</button>
+      <button class="yes" data-ev="yes">✓ YES</button>
     </div>
 
-    <p class="status" id="status">connecting…</p>
+    <div class="small"><button class="ghost" data-ev="back">← undo</button></div>
   </div>
 <script>
-const statusEl = document.getElementById('status');
+const questionEl = document.getElementById('question');
 let ws;
 
 function connect() {
   ws = new WebSocket(`ws://${location.host}/ws`);
   ws.onclose = () => setTimeout(connect, 1000);
   ws.onmessage = (e) => {
-    const { state } = JSON.parse(e.data);
+    const { state, status } = JSON.parse(e.data);
     if (!state) return;
-    if (state.phase === 'choosing') {
-      const opt = state.category.options[state.highlighted];
-      statusEl.innerHTML = `<strong>${state.category.title}</strong><br>▸ ${opt ? opt.label : ''}`;
-    } else {
-      statusEl.innerHTML = `<strong>${state.phase}</strong>`;
-    }
+    questionEl.innerHTML = state.phase === 'generating'
+      ? `<strong>Building…</strong><span class="opt">${status || ''}</span>`
+      : `<strong>${state.question || state.phase}</strong>` +
+        (state.option && state.option.hint ? `<span class="opt">${state.option.hint}</span>` : '');
   };
 }
 
 document.querySelectorAll('[data-ev]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    if (ws && ws.readyState === 1) ws.send(btn.dataset.ev);
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: btn.dataset.ev }));
     if (navigator.vibrate) navigator.vibrate(15);
   });
 });
