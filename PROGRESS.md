@@ -86,9 +86,26 @@ button answers. Most reusable pieces:
   different project (Upwork bid-strategy generator); client-assets in
   design-finder data are from that.
 
+## Decisions
+
+- **2026-07-15: Phase 2 hardware is deferred** — user chose to continue
+  software-only for now. The hardware question (reuse ESP8266 wire-touch
+  firmware vs. new ESP32 + buttons/encoder) stays open; the input abstraction
+  keeps it cheap.
+
+## Software features beyond the core wizard
+
+- `public/gallery.html` + `GET /api/sites` — browse every generated site
+  (thumbnail iframes, choices, generator, timestamp).
+- `public/remote.html` — **virtual hardware remote**: phone-friendly button
+  pad (up/down/select/confirm/back/reset) speaking the same WebSocket events
+  the ESP will; shows current step + highlighted option as a mini display.
+- `lib/design-prompt.js` — the old project's DESIGN_SYSTEM_PROMPT (verbatim)
+  now prefixes every CLI generation prompt; LoremFlickr photos are allowed.
+
 ## Next steps
 
-- [ ] Decide what to reuse from the old project's assets
+- [ ] Compare generation quality with the design-system prompt vs. without
 - [x] Test real `claude` CLI generation end-to-end (verified 2026-07-15: 30KB
       single-file site, honors choices, ~60s; codex backend still untested)
 - [ ] Maybe: gallery page of previously generated sites (`sites/` already keeps them)

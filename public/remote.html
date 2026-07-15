@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote — AI Website Maker</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Software stand-in for the future hardware controller. Every button sends
+     the same input events an ESP would — open this on a phone and drive the
+     wizard showing on another screen. */
+  #app { max-width: 420px; }
+  .pad { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .8rem; margin-top: 1.5rem; }
+  .pad button {
+    aspect-ratio: 1; font-size: 1.5rem; border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
+    touch-action: manipulation; user-select: none;
+  }
+  .pad button small { font-size: .65rem; color: var(--dim); letter-spacing: .05em; text-transform: uppercase; }
+  .pad button:active { transform: scale(.95); border-color: var(--accent); }
+  .pad .wide { grid-column: span 3; aspect-ratio: auto; padding: 1.1rem; }
+  .status { text-align: center; color: var(--dim); font-size: .85rem; margin-top: 1.4rem; min-height: 2.6em; }
+  .status strong { color: var(--text); }
+</style>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <span class="brand">🎛 Remote</span>
+      <span class="tagline">hardware stand-in</span>
+      <a href="/" style="color:var(--accent);font-size:.9rem">wizard →</a>
+    </header>
+
+    <div class="pad">
+      <button data-ev='{"type":"back"}'>←<small>back</small></button>
+      <button data-ev='{"type":"nav","dir":"up"}'>▲<small>up</small></button>
+      <button data-ev='{"type":"reset"}'>⟳<small>reset</small></button>
+      <button class="wide" data-ev='{"type":"select"}' style="background:var(--accent);border-color:var(--accent)">●<small>select</small></button>
+      <button data-ev='{"type":"confirm"}' style="grid-column:1">✔<small>confirm</small></button>
+      <button data-ev='{"type":"nav","dir":"down"}'>▼<small>down</small></button>
+      <button disabled style="opacity:.25">·<small>spare</small></button>
+    </div>
+
+    <p class="status" id="status">connecting…</p>
+  </div>
+<script>
+const statusEl = document.getElementById('status');
+let ws;
+
+function connect() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onclose = () => setTimeout(connect, 1000);
+  ws.onmessage = (e) => {
+    const { state } = JSON.parse(e.data);
+    if (!state) return;
+    if (state.phase === 'choosing') {
+      const opt = state.category.options[state.highlighted];
+      statusEl.innerHTML = `<strong>${state.category.title}</strong><br>▸ ${opt ? opt.label : ''}`;
+    } else {
+      statusEl.innerHTML = `<strong>${state.phase}</strong>`;
+    }
+  };
+}
+
+document.querySelectorAll('[data-ev]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (ws && ws.readyState === 1) ws.send(btn.dataset.ev);
+    if (navigator.vibrate) navigator.vibrate(15);
+  });
+});
+
+connect();
+</script>
+</body>
+</html>

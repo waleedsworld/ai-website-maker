@@ -5,6 +5,7 @@
 //   POST /api/input              — same events over plain HTTP (fire-and-forget)
 // See lib/wizard.js for the event vocabulary.
 
+const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const express = require('express');
@@ -71,6 +72,22 @@ app.post('/api/input', (req, res) => {
 });
 
 app.get('/api/state', (_req, res) => res.json(wizard.getState()));
+
+// Gallery: every previously generated site, newest first.
+app.get('/api/sites', (_req, res) => {
+  let entries = [];
+  try {
+    entries = fs.readdirSync(SITES_DIR)
+      .filter((d) => fs.existsSync(path.join(SITES_DIR, d, 'index.html')))
+      .map((d) => {
+        let meta = {};
+        try { meta = JSON.parse(fs.readFileSync(path.join(SITES_DIR, d, 'choices.json'), 'utf8')); } catch {}
+        return { id: d, url: `/sites/${d}/`, ...meta };
+      })
+      .sort((a, b) => (b.createdAt || b.id).localeCompare(a.createdAt || a.id));
+  } catch { /* no sites dir yet */ }
+  res.json(entries);
+});
 
 server.listen(PORT, () => {
   console.log(`AI Website Maker running at http://localhost:${PORT}`);

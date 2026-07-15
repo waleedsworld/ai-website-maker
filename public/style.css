@@ -22,6 +22,8 @@ body {
 .topbar { display: flex; align-items: baseline; gap: 1rem; padding-bottom: 1.2rem; }
 .brand { font-weight: 700; font-size: 1.1rem; }
 .tagline { color: var(--dim); font-size: .85rem; flex: 1; }
+.links a { color: var(--dim); font-size: .85rem; text-decoration: none; margin-right: 1rem; }
+.links a:hover { color: var(--accent); }
 .conn { font-size: .8rem; color: var(--dim); }
 .conn.ok { color: var(--accent2); }
 
