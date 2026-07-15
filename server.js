@@ -87,5 +87,5 @@ app.get('/api/sites', (_req, res) => {
 
 server.listen(PORT, () => {
   console.log(`AI Website Maker running at http://localhost:${PORT}`);
-  console.log(`Backends — site: ${process.env.GEN_BACKEND || 'claude'} (GEN_BACKEND=claude|codex|mock), images: ${process.env.IMG_BACKEND || 'cli'} (IMG_BACKEND=cli|openai|none)`);
+  console.log(`Backends — site: ${process.env.GEN_BACKEND || 'claude'} (GEN_BACKEND=claude|codex|mock), images: ${process.env.IMG_BACKEND || 'codex'} (IMG_BACKEND=codex|cli|openai|none)`);
 });

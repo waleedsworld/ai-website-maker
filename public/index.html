@@ -8,29 +8,16 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="app">
-    <header class="topbar">
-      <span class="brand">✳ AI Website Maker</span>
-      <span class="tagline">no typing — only choices</span>
-      <nav class="links">
-        <a href="/gallery.html">gallery</a>
-        <a href="/remote.html">remote</a>
-      </nav>
-      <span id="conn" class="conn">connecting…</span>
-    </header>
+  <header class="topbar">
+    <span class="brand">✳ AI Website Maker</span>
+    <nav class="links">
+      <a href="/gallery.html">gallery</a>
+      <a href="/remote.html">remote</a>
+    </nav>
+    <span id="conn" class="conn">connecting…</span>
+  </header>
 
-    <div id="progress" class="progress"></div>
-
-    <main id="stage">
-      <!-- rendered from server state by app.js -->
-    </main>
-
-    <footer class="hints">
-      <span><kbd>Y</kbd>/<kbd>→</kbd> yes</span>
-      <span><kbd>N</kbd>/<kbd>←</kbd> no</span>
-      <span><kbd>Esc</kbd> undo</span>
-    </footer>
-  </div>
+  <main id="stage"><!-- rendered from server state by app.js --></main>
   <script src="app.js"></script>
 </body>
 </html>
