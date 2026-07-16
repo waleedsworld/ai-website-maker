@@ -76,6 +76,30 @@ Already ported out of the archive: the design-system prompt
 - CLI generation takes 1–3+ min per call; two-stage ≈ double. The wizard
   streams status lines over the WebSocket while it runs.
 
+## Design-quality agent loop (2026-07-16)
+
+Goal per user: "truly amazing Pinterest-level designs", assets matching the
+theme. Workflow: rounds of [2 parallel real generations (sonnet + codex PNG
+images) → 2 art-director judges (score 0-10, view PNGs, check palette match)
+→ art-director synthesizes EXTRA_DESIGN_NOTES for the next round].
+Script: `.claude` session workflows dir, name pinterest-quality-loop.
+
+Results so far:
+- Round 1: 7/10 + 6/10; **assetThemeMatch 9 + 8 — the design-brief → image
+  pipeline works** (judges: "exceptional and precisely on-palette").
+- Round 2 (with fed-back notes): 7/10, but photo config collapsed to 2.5/10 —
+  heavy EXTRA_DESIGN_NOTES made stage 1 drop image placeholders entirely.
+  Fix: placeholder-count guard retries stage 1 once (committed).
+- Consensus flaw in all verdicts: template-shaped macro-structure (uniform
+  stacked bands). Fix: STRUCTURE RULES baked into buildPrompt (committed) —
+  boundary-crossing overlaps, shaped SVG dividers, poster type, varied
+  rhythm, mobile-surviving signature.
+- Round 3 launched against the upgraded baseline; target avg ≥ 8.
+
+Image pipeline decision (user): IMG_BACKEND=codex is default — codex CLI's
+GPT image tool generates real PNGs into assets/ (verified: editorial-quality
+1536x1024, ~2 min/image). SVG drawing is only codex's internal fallback.
+
 ## Next steps
 
 - [x] Two-stage pipeline verified 2026-07-15: stage 1 designs with
