@@ -76,6 +76,27 @@ Already ported out of the archive: the design-system prompt
 - CLI generation takes 1–3+ min per call; two-stage ≈ double. The wizard
   streams status lines over the WebSocket while it runs.
 
+## Design-quality campaign — RESULT (2026-07-16)
+
+**Bar met: 8/10 moodboard-worthy** (judge instructed to give 8+ only if a
+designer would save the page). Trajectory on the fixed A/B config (elegant
+ocean restaurant, poster-stack architecture): 5 → 7 → 7 → **8**.
+Example: `sites/site-2026-07-16T09-21-22-539Z` (brass-porthole design system).
+
+The final pipeline (all in lib/generator.js):
+1. Design (claude CLI, architecture-first prompt + wildcards + structure rules)
+2. Architecture audit (six-point checklist revision pass)
+3. Real images (codex GPT image tool, design-brief palette-locked prompts)
+4. Placeholder scrub (failed slots reuse a generated image)
+5. **Visual polish** — scripts/screenshot.js (headless Chrome CDP, true
+   full-page capture at 1440x900, svh-safe) then claude VIEWS the render
+   (`--allowedTools Read`) and fixes what only eyes catch. VISUAL_PASS=0
+   disables. Each site keeps render.png.
+
+Key lesson: text rules plateau at 7/10 because the model designs blind;
+compliance moved only when a revision pass explicitly audited each rule, and
+the last point came from letting the model see its own render.
+
 ## Design-quality agent loop (2026-07-16)
 
 Goal per user: "truly amazing Pinterest-level designs", assets matching the
