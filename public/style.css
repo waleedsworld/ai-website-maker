@@ -108,6 +108,7 @@ body {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 .status { color: var(--dim); max-width: 40ch; }
+.elapsed { font-size: 1.4rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 
 .preview {
   width: min(680px, 92vw); height: 34vh; border: 2px solid var(--line);

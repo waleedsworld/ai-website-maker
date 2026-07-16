@@ -85,19 +85,34 @@ function renderReview() {
   stage.innerHTML = screen(inner, { yes: 'Build it', no: 'Start over' });
 }
 
+let tick = null;
+
+function fmtElapsed(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
+}
+
 function renderGenerating() {
   stage.innerHTML = `
     <section class="screen center">
       <div class="spinner"></div>
       <h1 class="question">Building your site…</h1>
+      <p class="elapsed" id="elapsed"></p>
       <p class="status">${status || 'The AI is assembling your choices into a website.'}</p>
     </section>`;
+  clearInterval(tick);
+  tick = setInterval(() => {
+    const el = document.getElementById('elapsed');
+    if (!el || !state.genStartedAt) return clearInterval(tick);
+    el.textContent = fmtElapsed(Date.now() - state.genStartedAt);
+  }, 1000);
 }
 
 function renderDone() {
-  const { url, generator } = state.result;
+  clearInterval(tick);
+  const { url, generator, seconds } = state.result;
   const inner = `
-    <p class="category">Done · ${generator}</p>
+    <p class="category">Done · ${generator}${seconds ? ` · built in ${fmtElapsed(seconds * 1000)}` : ''}</p>
     <h1 class="question">Your site is ready 🎉</h1>
     <iframe class="preview" src="${url}" title="Generated site preview"></iframe>
     <a class="open" href="${url}" target="_blank">Open full size ↗</a>
