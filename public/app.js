@@ -97,11 +97,16 @@ let previewTick = null;
 
 function renderGenerating() {
   // Update in place: rebuilding the DOM on every status broadcast would
-  // reload the live preview iframe and kill the effect.
+  // reload the live preview iframe and kill the effect. But if the preview
+  // URL arrived after the screen was first built, fall through and rebuild
+  // once so the spinner upgrades to the live iframe.
   if (document.getElementById('gen-screen')) {
-    const s = document.getElementById('gen-status');
-    if (s) s.textContent = status || 'Assembling your choices into a website…';
-    return;
+    const upgradeToFrame = previewUrl && !document.getElementById('preview-frame');
+    if (!upgradeToFrame) {
+      const s = document.getElementById('gen-status');
+      if (s) s.textContent = status || 'Assembling your choices into a website…';
+      return;
+    }
   }
 
   stage.innerHTML = previewUrl ? `
