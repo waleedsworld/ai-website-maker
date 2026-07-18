@@ -121,6 +121,18 @@ Image pipeline decision (user): IMG_BACKEND=codex is default — codex CLI's
 GPT image tool generates real PNGs into assets/ (verified: editorial-quality
 1536x1024, ~2 min/image). SVG drawing is only codex's internal fallback.
 
+## Speed architecture decisions (2026-07-19)
+
+- Fast tier (haiku) = streaming single design pass, no audit/polish
+  (FULL_PIPELINE=1 restores). Measured ~197s to done, hero ~50s.
+- Sectioned parallel design (shell + concurrent section calls) was built
+  and A/B'd: 233s, hero 172s, integration seams (empty stats, unfired
+  scroll-fades). Parked behind SECTIONED=1; only worth revisiting with a
+  slim tokens-only shell. User decision: single pass is the keeper.
+- Wizard UX: instant draft (mock) preview on quality tiers only; fast
+  tier shows a loader until the real stream paints. Images deferred to
+  the live page with the bottom loader/skip pill on all tiers.
+
 ## Next steps
 
 - [x] Two-stage pipeline verified 2026-07-15: stage 1 designs with
