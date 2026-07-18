@@ -111,13 +111,14 @@ function renderGenerating() {
 
   stage.innerHTML = previewUrl ? `
     <section class="gen-screen" id="gen-screen">
-      <div class="gen-bar">
-        <div class="spinner small"></div>
-        <strong id="elapsed" class="gen-elapsed"></strong>
-        <span id="gen-status" class="gen-status">${status || 'Assembling your choices into a website…'}</span>
-        <span class="gen-live">LIVE PREVIEW</span>
-      </div>
       <iframe id="preview-frame" class="preview-frame" src="${previewUrl}"></iframe>
+      <div class="gen-overlay">
+        <div class="gen-pill">
+          <div class="spinner small"></div>
+          <strong id="elapsed" class="gen-elapsed"></strong>
+          <span id="gen-status" class="gen-status">${status || 'Building your site…'}</span>
+        </div>
+      </div>
     </section>` : `
     <section class="screen center" id="gen-screen">
       <div class="spinner"></div>
