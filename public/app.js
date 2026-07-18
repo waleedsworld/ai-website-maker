@@ -7,6 +7,7 @@ const connEl = document.getElementById('conn');
 let ws;
 let state = null;
 let status = null;
+let previewUrl = null;
 
 function connect() {
   ws = new WebSocket(`ws://${location.host}/ws`);
@@ -18,7 +19,7 @@ function connect() {
   };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
-    if (msg.kind === 'state') { state = msg.state; status = msg.status; render(); }
+    if (msg.kind === 'state') { state = msg.state; status = msg.status; previewUrl = msg.previewUrl; render(); }
   };
 }
 
@@ -92,24 +93,62 @@ function fmtElapsed(ms) {
   return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
 }
 
+let previewTick = null;
+
 function renderGenerating() {
-  stage.innerHTML = `
-    <section class="screen center">
+  // Update in place: rebuilding the DOM on every status broadcast would
+  // reload the live preview iframe and kill the effect.
+  if (document.getElementById('gen-screen')) {
+    const s = document.getElementById('gen-status');
+    if (s) s.textContent = status || 'Assembling your choices into a website…';
+    return;
+  }
+
+  stage.innerHTML = previewUrl ? `
+    <section class="gen-screen" id="gen-screen">
+      <div class="gen-bar">
+        <div class="spinner small"></div>
+        <strong id="elapsed" class="gen-elapsed"></strong>
+        <span id="gen-status" class="gen-status">${status || 'Assembling your choices into a website…'}</span>
+        <span class="gen-live">LIVE PREVIEW</span>
+      </div>
+      <iframe id="preview-frame" class="preview-frame" src="${previewUrl}"></iframe>
+    </section>` : `
+    <section class="screen center" id="gen-screen">
       <div class="spinner"></div>
       <h1 class="question">Building your site…</h1>
       <p class="elapsed" id="elapsed"></p>
-      <p class="status">${status || 'The AI is assembling your choices into a website.'}</p>
+      <p class="status" id="gen-status">${status || 'The AI is assembling your choices into a website.'}</p>
     </section>`;
+
   clearInterval(tick);
   tick = setInterval(() => {
     const el = document.getElementById('elapsed');
     if (!el || !state.genStartedAt) return clearInterval(tick);
     el.textContent = fmtElapsed(Date.now() - state.genStartedAt);
   }, 1000);
+
+  clearInterval(previewTick);
+  if (previewUrl) {
+    const frame = document.getElementById('preview-frame');
+    // follow the newest content: the page writes top-down, so the bottom is
+    // where the site is visibly "forming"
+    frame.addEventListener('load', () => {
+      try {
+        const w = frame.contentWindow;
+        w.scrollTo({ top: w.document.documentElement.scrollHeight, behavior: 'smooth' });
+      } catch { /* cross-origin safety */ }
+    });
+    previewTick = setInterval(() => {
+      if (!document.getElementById('preview-frame')) return clearInterval(previewTick);
+      frame.src = `${previewUrl}?t=${Date.now()}`;
+    }, 3000);
+  }
 }
 
 function renderDone() {
   clearInterval(tick);
+  clearInterval(previewTick);
   const { url, generator, seconds } = state.result;
   const inner = `
     <p class="category">Done · ${generator}${seconds ? ` · built in ${fmtElapsed(seconds * 1000)}` : ''}</p>

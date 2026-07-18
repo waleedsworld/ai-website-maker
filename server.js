@@ -24,6 +24,7 @@ const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });
 
 let statusLine = null; // transient progress message while generating
+let previewUrl = null; // live build preview (the page forming in realtime)
 
 const wizard = new Wizard({
   onGenerate: async ({ selections, model }) => {
@@ -31,16 +32,18 @@ const wizard = new Wizard({
       return await generateSite(selections, {
         model,
         onStatus: (msg) => { statusLine = msg; broadcast(); },
+        onPreview: (url) => { previewUrl = url; broadcast(); },
       });
     } finally {
       statusLine = null; // wizard fires onChange -> broadcast right after
+      previewUrl = null;
     }
   },
   onChange: () => broadcast(),
 });
 
 function stateMessage() {
-  return JSON.stringify({ kind: 'state', state: wizard.getState(), status: statusLine });
+  return JSON.stringify({ kind: 'state', state: wizard.getState(), status: statusLine, previewUrl });
 }
 
 function broadcast() {
