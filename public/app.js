@@ -149,9 +149,10 @@ function renderGenerating() {
 function renderDone() {
   clearInterval(tick);
   clearInterval(previewTick);
-  const { url, generator, seconds } = state.result;
+  const { url, generator, seconds, imagesPending } = state.result;
   const inner = `
     <p class="category">Done · ${generator}${seconds ? ` · built in ${fmtElapsed(seconds * 1000)}` : ''}</p>
+    ${imagesPending ? '<p class="status">Images are still generating — watch them pop in right on your site, or skip them from the bar at the bottom of the page.</p>' : ''}
     <h1 class="question">Your site is ready 🎉</h1>
     <iframe class="preview" src="${url}" title="Generated site preview"></iframe>
     <a class="open" href="${url}" target="_blank">Open full size ↗</a>

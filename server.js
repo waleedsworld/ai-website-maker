@@ -31,6 +31,7 @@ const wizard = new Wizard({
     try {
       return await generateSite(selections, {
         model,
+        deferImages: true, // ship the page fast; images land live on the site
         onStatus: (msg) => { statusLine = msg; broadcast(); },
         onPreview: (url) => { previewUrl = url; broadcast(); },
       });
@@ -71,6 +72,16 @@ app.post('/api/input', (req, res) => {
 });
 
 app.get('/api/state', (_req, res) => res.json(wizard.getState()));
+
+// The on-page loader's skip button: stop generating the remaining images.
+app.post('/api/sites/:id/skip', (req, res) => {
+  const { id } = req.params;
+  if (!/^site-[A-Za-z0-9-]+$/.test(id) || !fs.existsSync(path.join(SITES_DIR, id))) {
+    return res.status(404).json({ ok: false });
+  }
+  fs.writeFileSync(path.join(SITES_DIR, id, '.skip-images'), '1');
+  res.json({ ok: true });
+});
 
 // Gallery: every previously generated site, newest first.
 app.get('/api/sites', (_req, res) => {
