@@ -1,0 +1,23 @@
+{
+  "selections": {
+    "siteType": "startup",
+    "vibe": "playful",
+    "palette": "forest",
+    "fonts": "rounded",
+    "layout": "split",
+    "sections": [
+      "about",
+      "services",
+      "faq",
+      "contact"
+    ]
+  },
+  "model": "sonnet",
+  "generator": "claude/sonnet",
+  "wildcards": [
+    "a ticker/badge cluster of pill-shaped tags in the hero",
+    "duotone treatment on all imagery"
+  ],
+  "seconds": 696,
+  "createdAt": "2026-07-16T06:19:51.354Z"
+}

@@ -1,0 +1,23 @@
+{
+  "selections": {
+    "siteType": "startup",
+    "vibe": "bold",
+    "palette": "ocean",
+    "fonts": "clean",
+    "layout": "split",
+    "sections": [
+      "about",
+      "services",
+      "contact"
+    ]
+  },
+  "model": "haiku",
+  "generator": "claude/haiku",
+  "wildcards": [
+    "a bento-grid section with deliberately irregular cell sizes",
+    "a full-bleed color-blocked section that inverts the page palette"
+  ],
+  "architecture": "POSTER STACK — every section is its own near-full-viewport poster scene with a hard visual cut between them (scroll-snap optional): each poster has one dominant typographic or image idea, its own background treatment, and dramatically different internal layout from its neighbors.",
+  "createdAt": "2026-07-18T23:25:16.980Z",
+  "seconds": 236
+}

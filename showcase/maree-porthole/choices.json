@@ -1,0 +1,24 @@
+{
+  "selections": {
+    "siteType": "restaurant",
+    "vibe": "elegant",
+    "palette": "ocean",
+    "fonts": "classicSerif",
+    "layout": "heroGrid",
+    "sections": [
+      "about",
+      "services",
+      "testimonials",
+      "contact"
+    ]
+  },
+  "model": "sonnet",
+  "generator": "claude/sonnet",
+  "wildcards": [
+    "circular or arch-shaped image masks instead of rectangles",
+    "a stats row where numbers animate in with a counter feel (CSS only)"
+  ],
+  "architecture": "POSTER STACK — every section is its own near-full-viewport poster scene with a hard visual cut between them (scroll-snap optional): each poster has one dominant typographic or image idea, its own background treatment, and dramatically different internal layout from its neighbors.",
+  "seconds": 1440,
+  "createdAt": "2026-07-16T09:45:22.107Z"
+}

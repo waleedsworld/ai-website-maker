@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marée — A Coastal Table, Port Aurelia</title>
+<meta name="design-brief" content="BRAND: Marée | PALETTE: #0B2530, #114B54, #F4EEE2, #C9A15C, #A9C9C4 | STYLE: nautical elegance, brass portholes, editorial serif, deep-teal dusk, tidal grain texture, poster-stack composition, candlelit warmth">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B2530;
+    --navy-2:#0F303C;
+    --teal:#114B54;
+    --teal-light:#1C6670;
+    --cream:#F4EEE2;
+    --cream-2:#EAE0CC;
+    --gold:#C9A15C;
+    --gold-light:#E3C387;
+    --foam:#A9C9C4;
+    --ink:#0E2429;
+
+    --font-display:'Fraunces', serif;
+    --font-body:'Newsreader', serif;
+
+    --max:1240px;
+    --gutter-m:24px;
+    --gutter-d:64px;
+  }
+
+  *,*::before,*::after{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:1.0625rem;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%;display:block;}
+  h1,h2,h3{font-family:var(--font-display);margin:0;color:inherit;}
+  p{margin:0;}
+  a{color:inherit;}
+  .wrap{max-width:var(--max);margin:0 auto;padding-left:var(--gutter-m);padding-right:var(--gutter-m);}
+  @media(min-width:1024px){.wrap{padding-left:var(--gutter-d);padding-right:var(--gutter-d);}}
+
+  .eyebrow{
+    font-family:var(--font-body);
+    font-size:0.78rem;
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    font-weight:500;
+  }
+
+  /* ---------- grain texture (fixed, subtle) ---------- */
+  .grain{
+    position:fixed;inset:0;pointer-events:none;z-index:200;
+    opacity:0.035;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:14px 32px;
+    font-family:var(--font-body);
+    font-size:0.95rem;
+    font-weight:500;
+    letter-spacing:0.02em;
+    border-radius:2px;
+    text-decoration:none;
+    cursor:pointer;
+    transition:transform 200ms ease, box-shadow 200ms ease, background 200ms ease, color 200ms ease;
+    border:1px solid transparent;
+  }
+  .btn-primary{background:var(--gold);color:var(--navy);}
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(201,161,92,0.35);background:var(--gold-light);}
+  .btn-primary:focus-visible{outline:2px solid var(--cream);outline-offset:3px;}
+  .btn-primary:active{transform:translateY(-1px);}
+  .btn-ghost{border-color:rgba(244,238,226,0.45);color:var(--cream);}
+  .btn-ghost:hover{transform:translateY(-3px);border-color:var(--cream);background:rgba(244,238,226,0.08);}
+  .btn-ghost:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
+  .btn-ghost.on-light{border-color:rgba(14,36,41,0.35);color:var(--ink);}
+  .btn-ghost.on-light:hover{border-color:var(--ink);background:rgba(14,36,41,0.06);}
+
+  /* ================= NAV ================= */
+  header.site-nav{
+    position:sticky;top:0;z-index:100;
+    background:rgba(11,37,48,0.72);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(244,238,226,0.1);
+  }
+  .nav-inner{
+    display:flex;align-items:center;justify-content:space-between;
+    padding-top:16px;padding-bottom:16px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--cream);}
+  .brand-ring{
+    width:32px;height:32px;border-radius:50%;
+    border:2px solid var(--gold);
+    position:relative;flex:none;
+    box-shadow:inset 0 0 0 3px var(--navy), inset 0 0 0 4px rgba(201,161,92,0.5);
+  }
+  .brand-ring::after{
+    content:"";position:absolute;inset:7px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--teal-light), var(--navy) 75%);
+  }
+  .brand-word{
+    font-family:var(--font-display);font-weight:600;font-size:1.15rem;
+    letter-spacing:0.08em;text-transform:uppercase;
+  }
+  .nav-links{
+    display:none;
+    list-style:none;margin:0;padding:0;
+    gap:40px;align-items:center;
+  }
+  .nav-links a{
+    text-decoration:none;color:var(--foam);font-size:0.92rem;
+    letter-spacing:0.03em;
+    position:relative;padding-bottom:4px;
+    transition:color 200ms ease;
+  }
+  .nav-links a::after{
+    content:"";position:absolute;left:0;bottom:0;height:1px;width:0;
+    background:var(--gold);transition:width 200ms ease;
+  }
+  .nav-links a:hover{color:var(--cream);}
+  .nav-links a:hover::after{width:100%;}
+  .nav-links a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;}
+  .nav-cta{display:none;}
+  .nav-toggle{display:none;}
+  .nav-burger{
+    display:flex;flex-direction:column;gap:5px;cursor:pointer;padding:8px;
+  }
+  .nav-burger span{width:22px;height:2px;background:var(--cream);display:block;transition:transform 200ms ease, opacity 200ms ease;}
+  .nav-panel{
+    display:none;flex-direction:column;gap:0;
+    background:var(--navy-2);border-top:1px solid rgba(244,238,226,0.1);
+  }
+  .nav-panel a{
+    display:block;padding:16px var(--gutter-m);color:var(--cream);text-decoration:none;
+    border-bottom:1px solid rgba(244,238,226,0.08);font-size:1rem;
+  }
+  .nav-panel .btn{margin:16px var(--gutter-m);}
+  .nav-toggle:checked ~ .nav-panel{display:flex;}
+
+  @media(min-width:900px){
+    .nav-links{display:flex;}
+    .nav-cta{display:inline-flex;}
+    .nav-burger{display:none;}
+    .nav-panel{display:none !important;}
+  }
+
+  /* ================= HERO (poster 1) — full-width masthead, asymmetric accent ================= */
+  #hero{
+    position:relative;
+    background:var(--navy);
+    color:var(--cream);
+    min-height:100svh;
+    display:flex;align-items:center;
+    overflow:hidden;
+    z-index:2;
+    padding-top:64px;padding-bottom:140px;
+  }
+  #hero::before{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(
+      to bottom,
+      rgba(169,201,196,0.05) 0px, rgba(169,201,196,0.05) 1px,
+      transparent 1px, transparent 48px
+    );
+    pointer-events:none;
+  }
+  #hero::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse at 75% 20%, rgba(28,102,112,0.35), transparent 60%);
+    pointer-events:none;
+  }
+  .hero-giant{
+    position:absolute;
+    top:-3vw;left:-2vw;
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:min(30vw, 22rem);
+    line-height:1;
+    color:transparent;
+    -webkit-text-stroke:1.5px rgba(201,161,92,0.32);
+    letter-spacing:-0.04em;
+    z-index:0;
+    user-select:none;
+  }
+  .hero-inner{
+    position:relative;z-index:2;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:56px;
+  }
+  .hero-copy{position:relative;z-index:3;max-width:62ch;}
+  .hero-copy .eyebrow{color:var(--gold-light);margin-bottom:20px;display:block;}
+  .hero-copy h1{
+    font-size:clamp(3.5rem, 9vw, 7rem);
+    font-weight:600;
+    line-height:1.02;
+    letter-spacing:-0.03em;
+    margin-bottom:32px;
+  }
+  .hero-copy h1 em{
+    font-style:italic;
+    font-weight:500;
+    background:linear-gradient(100deg, var(--gold-light), var(--gold) 60%, var(--foam));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero-copy .lede{
+    font-size:1.15rem;color:var(--foam);max-width:46ch;
+    margin-bottom:40px;font-weight:400;line-height:1.65;
+  }
+  .hero-actions{display:flex;gap:16px;flex-wrap:wrap;}
+
+  .hero-visual{
+    position:relative;
+    display:flex;justify-content:center;
+    z-index:2;
+    margin-bottom:-140px;
+  }
+  .porthole{
+    position:relative;
+    width:min(78vw, 400px);
+    aspect-ratio:1/1;
+    border-radius:50%;
+    flex:none;
+  }
+  .porthole-rim{
+    position:absolute;inset:0;border-radius:50%;
+    background:conic-gradient(from 180deg, var(--gold-light), var(--gold) 25%, #8a6b39 50%, var(--gold) 75%, var(--gold-light));
+    padding:14px;
+    box-shadow:0 30px 70px rgba(0,0,0,0.5), 0 8px 20px rgba(0,0,0,0.4);
+  }
+  .porthole-inner{
+    width:100%;height:100%;border-radius:50%;
+    overflow:hidden;
+    border:6px solid var(--navy);
+    background:var(--teal);
+    position:relative;
+  }
+  .porthole-inner img{width:100%;height:100%;object-fit:cover;}
+  .rivet{
+    position:absolute;top:50%;left:50%;
+    width:9px;height:9px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold-light), #7a5c2e 80%);
+    box-shadow:0 1px 2px rgba(0,0,0,0.5);
+    transform:rotate(calc(45deg * var(--i))) translate(0, calc(min(78vw, 400px) / -2 + 4px));
+    margin:-4.5px 0 0 -4.5px;
+  }
+
+  @media(min-width:768px){
+    .hero-visual{justify-content:flex-end;margin-bottom:-160px;}
+  }
+
+  @media(min-width:1024px){
+    .hero-inner{
+      flex-direction:row;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:48px;
+    }
+    .hero-copy{flex:1 1 auto;}
+    .hero-visual{flex:0 0 auto;}
+  }
+
+  /* ================= ABOUT (poster 2) — title lives only in the vertical edge label ================= */
+  #about{
+    position:relative;
+    background:var(--cream);
+    color:var(--ink);
+    z-index:1;
+    padding-top:180px;
+    padding-bottom:96px;
+  }
+  .about-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:32px;
+  }
+  .about-label{
+    display:block;
+    font-size:0.78rem;letter-spacing:0.22em;text-transform:uppercase;
+    color:var(--teal-light);
+    margin-bottom:8px;
+  }
+  .about-frame{
+    position:relative;
+  }
+  .arch{
+    width:100%;
+    aspect-ratio:3/4;
+    max-width:480px;
+    margin:0 auto;
+    border-radius:50% 50% 4px 4px / 32% 32% 4px 4px;
+    overflow:hidden;
+    border:1px solid rgba(14,36,41,0.12);
+    box-shadow:0 24px 60px rgba(11,37,48,0.18);
+    position:relative;
+  }
+  .arch img{width:100%;height:100%;object-fit:cover;}
+  .arch-caption{
+    position:absolute;bottom:24px;left:50%;transform:translateX(-50%);
+    background:rgba(11,37,48,0.82);color:var(--cream);
+    padding:8px 20px;border-radius:999px;
+    font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;
+    white-space:nowrap;
+    backdrop-filter:blur(6px);
+  }
+  .about-text h2{
+    font-size:clamp(1.9rem, 3.4vw, 2.6rem);
+    font-weight:600;letter-spacing:-0.01em;line-height:1.12;
+    margin-bottom:24px;
+  }
+  .pull{
+    font-family:var(--font-display);
+    font-style:italic;font-weight:500;
+    font-size:clamp(1.3rem,2.2vw,1.7rem);
+    line-height:1.4;color:var(--teal);
+    margin-bottom:24px;
+    border-left:3px solid var(--gold);
+    padding-left:24px;
+  }
+  .about-text p.body-p{max-width:60ch;margin-bottom:16px;color:#2A4048;}
+  .about-sign{margin-top:24px;font-size:0.85rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--teal);}
+
+  @media(min-width:768px){
+    #about{padding-top:190px;}
+    .about-grid{grid-template-columns:auto 1fr 1.15fr;gap:48px;align-items:center;}
+    .about-label{
+      display:flex;align-items:center;justify-content:center;
+      writing-mode:vertical-rl;transform:rotate(180deg);
+      margin-bottom:0;
+      border-left:1px solid rgba(14,36,41,0.15);
+      padding-left:16px;height:100%;
+    }
+  }
+
+  /* ================= STATS STRIP (compact poster) ================= */
+  #numbers{
+    position:relative;
+    background:var(--teal);
+    color:var(--cream);
+    padding-top:64px;padding-bottom:96px;
+    z-index:1;
+    overflow:visible;
+  }
+  #numbers::before{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(115deg, rgba(244,238,226,0.05) 0 2px, transparent 2px 26px);
+    pointer-events:none;
+  }
+  .stats-row{
+    position:relative;z-index:2;
+    display:grid;grid-template-columns:1fr 1fr;gap:32px 24px;
+  }
+  .stat{text-align:left;border-top:1px solid rgba(244,238,226,0.22);padding-top:20px;}
+  .stat-number{
+    font-family:var(--font-display);font-weight:600;
+    font-size:clamp(2.4rem,5vw,3.6rem);
+    line-height:1;color:var(--gold-light);
+    font-variant-numeric:tabular-nums;
+    display:inline-block;
+  }
+  .stat-number.years{counter-reset:cy 12;}
+  .stat-number.years::before{content:counter(cy);}
+  .stat-number.oysters{counter-reset:co 214;}
+  .stat-number.oysters::before{content:counter(co);}
+  .stat-number.feet{counter-reset:cf 38;}
+  .stat-number.feet::before{content:counter(cf);}
+  .stat-number.ret{counter-reset:cr 98;}
+  .stat-number.ret::before{content:counter(cr);}
+  .stat-number .suffix{font-size:0.5em;margin-left:2px;color:var(--foam);}
+  .stat-label{display:block;margin-top:8px;font-size:0.85rem;color:var(--foam);letter-spacing:0.03em;}
+
+  /* crossing element: brass seal spills from stats into menu — reinforces the porthole/brass motif */
+  .seal-badge{
+    position:relative;
+    margin:48px auto -96px;
+    width:148px;height:148px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 55%, #8a6b39);
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;
+    box-shadow:0 24px 50px rgba(0,0,0,0.4), inset 0 0 0 4px rgba(11,37,48,0.25);
+    z-index:5;
+  }
+  .seal-badge span{
+    font-family:var(--font-display);font-weight:600;color:var(--navy);
+    font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;line-height:1.5;
+  }
+
+  @media(min-width:640px){
+    .stats-row{grid-template-columns:repeat(4,1fr);gap:24px;}
+  }
+
+  /* ================= MENU (poster 3) — watermark-as-title masthead ================= */
+  #menu{
+    position:relative;
+    background:var(--navy);
+    color:var(--cream);
+    z-index:2;
+    padding-top:128px;padding-bottom:128px;
+  }
+  .menu-masthead{
+    text-align:left;
+    margin-bottom:64px;
+    padding-bottom:32px;
+    border-bottom:1px solid rgba(244,238,226,0.15);
+  }
+  .menu-watermark{
+    display:block;
+    font-size:clamp(3rem,11vw,7.5rem);
+    font-weight:600;
+    line-height:0.9;
+    letter-spacing:-0.03em;
+    color:transparent;
+    -webkit-text-stroke:2px rgba(201,161,92,0.75);
+  }
+  .menu-tag{
+    display:inline-block;
+    margin-top:20px;
+    padding:8px 18px;
+    border:1px solid rgba(244,238,226,0.3);
+    border-radius:999px;
+    font-family:var(--font-body);
+    font-size:0.78rem;
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    color:var(--foam);
+  }
+  .bento{
+    display:grid;grid-template-columns:1fr;gap:20px;
+  }
+  .bento-card{
+    background:var(--navy-2);
+    border:1px solid rgba(244,238,226,0.1);
+    border-radius:10px;
+    padding:32px;
+    position:relative;
+    box-shadow:0 1px 2px rgba(0,0,0,0.2);
+  }
+  .bento-card::before{
+    content:"";position:absolute;top:0;left:32px;right:32px;height:2px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .bento-card h3{
+    font-size:1.3rem;font-weight:600;color:var(--gold-light);margin-bottom:16px;
+    letter-spacing:-0.01em;
+  }
+  .menu-item{
+    display:flex;justify-content:space-between;gap:16px;
+    padding:10px 0;border-bottom:1px dashed rgba(244,238,226,0.14);
+    font-size:0.98rem;
+  }
+  .menu-item:last-child{border-bottom:none;}
+  .menu-item .name{color:var(--cream);}
+  .menu-item .name small{display:block;color:var(--foam);font-size:0.8rem;margin-top:2px;font-family:var(--font-body);}
+  .menu-item .price{color:var(--gold-light);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .bento-photo{padding:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:280px;position:relative;}
+  .bento-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .bento-photo .cap{
+    position:relative;z-index:2;padding:24px;
+    background:linear-gradient(to top, rgba(11,37,48,0.92), transparent);
+    color:var(--cream);
+  }
+  .bento-photo .cap .eyebrow{color:var(--gold-light);display:block;margin-bottom:6px;}
+  .bento-cellar{display:flex;flex-direction:column;justify-content:center;text-align:left;}
+  .bento-cellar p{color:var(--foam);font-size:0.95rem;margin-top:8px;}
+
+  @media(min-width:768px){
+    .bento{grid-template-columns:repeat(4,1fr);grid-auto-rows:auto;}
+    .b-raw{grid-column:span 2;}
+    .b-grill{grid-column:span 2;grid-row:span 2;}
+    .b-photo{grid-column:span 2;}
+    .b-land{grid-column:span 1;}
+    .b-sweets{grid-column:span 1;}
+    .b-cellar{grid-column:span 4;}
+  }
+
+  /* ================= TESTIMONIALS (featured + stacked, not a uniform 3-up grid) ================= */
+  #testimonials{
+    position:relative;
+    background:var(--cream-2);
+    color:var(--ink);
+    z-index:1;
+    padding-top:96px;padding-bottom:96px;
+  }
+  .testi-head{margin-bottom:48px;}
+  .testi-head .eyebrow{color:var(--teal);}
+  .testi-grid{
+    display:grid;grid-template-columns:1fr;gap:40px;
+  }
+  .testi-card{padding-top:0;}
+  .testi-quote{
+    font-family:var(--font-display);font-style:italic;font-weight:500;
+    font-size:1.25rem;line-height:1.5;color:var(--navy);
+    margin-bottom:20px;
+  }
+  .testi-quote::before{content:"“";}
+  .testi-quote::after{content:"”";}
+  .testi-who{display:flex;align-items:center;gap:12px;}
+  .testi-avatar{
+    width:40px;height:40px;border-radius:50%;flex:none;
+    background:linear-gradient(135deg, var(--teal-light), var(--navy));
+    color:var(--gold-light);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display);font-weight:600;font-size:0.95rem;
+    border:2px solid var(--gold);
+  }
+  .testi-who .who-text{font-size:0.85rem;line-height:1.4;}
+  .testi-who .who-text strong{display:block;color:var(--ink);font-weight:600;}
+  .testi-who .who-text span{color:#5A6E70;}
+
+  @media(min-width:768px){
+    .testi-grid{
+      grid-template-columns:1.35fr 1fr;
+      grid-template-rows:auto auto;
+      column-gap:64px;row-gap:0;
+    }
+    .testi-card:first-child{
+      grid-row:1 / 3;
+      border-right:1px solid rgba(14,36,41,0.16);
+      padding-right:48px;
+    }
+    .testi-card:first-child .testi-quote{
+      font-size:clamp(1.7rem,2.8vw,2.25rem);
+      line-height:1.35;
+      margin-bottom:32px;
+    }
+    .testi-card:nth-child(2){
+      padding-bottom:32px;margin-bottom:32px;
+      border-bottom:1px solid rgba(14,36,41,0.16);
+    }
+  }
+
+  /* ================= CONTACT (extra tall poster) — title set inside the porthole motif ================= */
+  #contact{
+    position:relative;
+    background:var(--navy);
+    color:var(--cream);
+    z-index:1;
+    padding-top:128px;padding-bottom:160px;
+  }
+  #contact::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse at 15% 85%, rgba(28,102,112,0.35), transparent 55%);
+    pointer-events:none;
+  }
+  .contact-grid{
+    position:relative;z-index:2;
+    display:grid;grid-template-columns:1fr;gap:64px;
+  }
+
+  .contact-visual{position:relative;}
+  .contact-porthole{
+    position:relative;
+    width:100%;
+    max-width:440px;
+    margin:0 auto;
+  }
+  .contact-porthole-rim{
+    position:relative;
+    width:100%;
+    aspect-ratio:1/1;
+    border-radius:50%;
+    background:conic-gradient(from 180deg, var(--gold-light), var(--gold) 25%, #8a6b39 50%, var(--gold) 75%, var(--gold-light));
+    padding:16px;
+    box-shadow:0 30px 70px rgba(0,0,0,0.5), 0 8px 20px rgba(0,0,0,0.4);
+  }
+  .contact-porthole-inner{
+    position:relative;
+    width:100%;height:100%;
+    border-radius:50%;
+    overflow:hidden;
+    border:6px solid var(--navy);
+  }
+  .contact-porthole-inner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .contact-porthole-inner::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 50%, rgba(11,37,48,0.1) 0%, rgba(11,37,48,0.82) 78%);
+  }
+  .contact-porthole-title{
+    position:absolute;inset:0;z-index:2;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:18%;
+  }
+  .contact-porthole-title .eyebrow{color:var(--gold-light);display:block;margin-bottom:14px;}
+  .contact-porthole-title h2{
+    font-size:clamp(1.5rem,3.4vw,2.1rem);
+    font-weight:600;color:var(--cream);line-height:1.16;letter-spacing:-0.01em;
+  }
+  .contact-badge{
+    position:relative;
+    margin:-28px auto 0;
+    width:fit-content;
+    background:var(--gold);color:var(--navy);
+    padding:12px 28px;border-radius:999px;
+    font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;
+    white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,0.35);
+    z-index:3;
+  }
+
+  .contact-info{position:relative;z-index:2;}
+  .info-block{margin-bottom:28px;}
+  .info-block h3{
+    font-size:0.78rem;text-transform:uppercase;letter-spacing:0.14em;
+    color:var(--foam);font-weight:500;font-family:var(--font-body);margin-bottom:8px;
+  }
+  .info-block p{color:var(--cream);font-size:1rem;}
+  .hours-table{width:100%;border-collapse:collapse;max-width:340px;}
+  .hours-table tr{border-bottom:1px solid rgba(244,238,226,0.12);}
+  .hours-table td{padding:8px 0;font-size:0.95rem;}
+  .hours-table td:last-child{text-align:right;color:var(--foam);font-variant-numeric:tabular-nums;}
+  .coastline{width:100%;max-width:340px;height:auto;margin-top:8px;opacity:0.85;}
+  .contact-actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:32px;}
+
+  @media(min-width:900px){
+    .contact-grid{grid-template-columns:0.95fr 1.05fr;align-items:center;gap:56px;}
+  }
+
+  /* ================= FOOTER ================= */
+  footer{
+    position:relative;
+    background:#081A22;
+    color:var(--foam);
+    padding-top:64px;padding-bottom:32px;
+    overflow:hidden;
+  }
+  .footer-word{
+    font-family:var(--font-display);font-weight:600;
+    font-size:clamp(3.5rem,16vw,11rem);
+    line-height:0.8;color:transparent;
+    -webkit-text-stroke:1.5px rgba(201,161,92,0.32);
+    letter-spacing:-0.03em;
+    text-align:center;
+    margin-bottom:48px;
+    user-select:none;
+  }
+  .footer-grid{
+    display:grid;grid-template-columns:1fr;gap:32px;
+    padding-bottom:32px;margin-bottom:24px;
+    border-bottom:1px solid rgba(169,201,196,0.14);
+  }
+  .footer-col h4{
+    font-family:var(--font-body);font-size:0.78rem;text-transform:uppercase;
+    letter-spacing:0.12em;color:var(--gold-light);margin-bottom:12px;font-weight:500;
+  }
+  .footer-col p, .footer-col a{
+    display:block;font-size:0.9rem;color:var(--foam);text-decoration:none;margin-bottom:6px;
+  }
+  .footer-col a:hover{color:var(--cream);}
+  .footer-bottom{
+    display:flex;flex-direction:column;gap:8px;
+    font-size:0.8rem;color:rgba(169,201,196,0.6);
+    text-align:center;
+  }
+  @media(min-width:768px){
+    .footer-grid{grid-template-columns:2fr 1fr 1fr 1fr;}
+    .footer-bottom{flex-direction:row;justify-content:space-between;text-align:left;}
+  }
+
+  @media(prefers-reduced-motion:reduce){
+    *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<header class="site-nav">
+  <nav class="wrap nav-inner">
+    <a href="#hero" class="brand">
+      <span class="brand-ring" aria-hidden="true"></span>
+      <span class="brand-word">Marée</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#testimonials">Testimonials</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="btn btn-primary nav-cta">Reserve</a>
+    <input type="checkbox" id="navtoggle" class="nav-toggle">
+    <label for="navtoggle" class="nav-burger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </label>
+  </nav>
+  <div class="nav-panel">
+    <a href="#about">About</a>
+    <a href="#menu">Menu</a>
+    <a href="#testimonials">Testimonials</a>
+    <a href="#contact">Contact</a>
+    <a href="#contact" class="btn btn-primary">Reserve a Table</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= HERO ================= -->
+  <section id="hero" aria-label="Introduction">
+    <span class="hero-giant" aria-hidden="true">41°N</span>
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">Coastal Table · Port Aurelia · Est. 2013</span>
+        <h1>Dinner,<br><em>by the tide.</em></h1>
+        <p class="lede">Marée sets its tables where the harbor meets the dining room — raw bar oysters, live-fire seafood, and a cellar built for salt air. Forty covers a night. Reservations recommended.</p>
+        <div class="hero-actions">
+          <a href="#contact" class="btn btn-primary">Reserve a Table</a>
+          <a href="#menu" class="btn btn-ghost">View the Menu</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="porthole">
+          <div class="porthole-rim">
+            <div class="porthole-inner">
+              <img src="assets/img-1.png" alt="View through a ship's brass porthole overlooking the harbor at dusk" data-image-prompt="Close-up through a ship's brass porthole window looking out at a moody harbor at dusk, deep teal (#114B54) and navy (#0B2530) water and sky, warm brass (#C9A15C) porthole rim catching candlelight, 35mm film photography, cinematic coastal fine-dining mood" data-image-size="1024x1024">
+            </div>
+          </div>
+          <span class="rivet" style="--i:0"></span>
+          <span class="rivet" style="--i:1"></span>
+          <span class="rivet" style="--i:2"></span>
+          <span class="rivet" style="--i:3"></span>
+          <span class="rivet" style="--i:4"></span>
+          <span class="rivet" style="--i:5"></span>
+          <span class="rivet" style="--i:6"></span>
+          <span class="rivet" style="--i:7"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section id="about" aria-label="About Marée">
+    <div class="wrap about-grid">
+      <span class="about-label" aria-hidden="true">Our Story</span>
+      <div class="about-frame">
+        <div class="arch">
+          <img src="assets/img-2.png" alt="Intimate dining room at Marée with a brass porthole window and candlelit tables" data-image-prompt="Interior of an intimate fine-dining restaurant dining room at dusk, exposed timber beams, a brass ship porthole window set into a deep teal (#114B54) wall, warm candlelight glowing on white tablecloths, navy (#0B2530) shadows, brass (#C9A15C) fixtures, 35mm film photography, moody cinematic lighting" data-image-size="1024x1536">
+          <span class="arch-caption">The Net Shed, Renovated 2013</span>
+        </div>
+      </div>
+      <div class="about-text">
+        <h2>A dining room built at low tide</h2>
+        <p class="pull">"We opened Marée eleven feet from the water because a fish this good shouldn't have to travel far."</p>
+        <p class="body-p">Chef Elena Voss found the old net-repair shed on Harbor Row in 2012 — bowed timber, rusted portholes salvaged from a decommissioned Aurelia ferry, and a view no architect could design on purpose. She kept all three.</p>
+        <p class="body-p">Today the kitchen buys directly from four day-boats, the raw bar is shucked to order, and the wine list favors coastal producers who understand what salt air does to a grape. Everything else is just getting out of the way.</p>
+        <p class="about-sign">— Elena Voss, Chef &amp; Founder</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STATS STRIP ================= -->
+  <section id="numbers" aria-label="Marée by the numbers">
+    <div class="wrap">
+      <div class="stats-row">
+        <div class="stat">
+          <span class="stat-number years">0</span>
+          <span class="stat-label">Years on the Harbor</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number oysters">0</span>
+          <span class="stat-label">Oysters Shucked Nightly</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number feet">0</span>
+          <span class="stat-label">Feet from Table to Tide</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number ret">0<span class="suffix">%</span></span>
+          <span class="stat-label">Guests Who Return</span>
+        </div>
+      </div>
+    </div>
+    <div class="seal-badge" aria-hidden="true"><span>Reservations<br>Recommended</span></div>
+  </section>
+
+  <!-- ================= MENU ================= -->
+  <section id="menu" aria-label="Menu">
+    <div class="wrap">
+      <div class="menu-masthead">
+        <h2 class="menu-watermark">The Menu</h2>
+        <span class="menu-tag">Tonight, from the Water &amp; the Coast</span>
+      </div>
+      <div class="bento">
+        <div class="bento-card b-raw">
+          <h3>Raw Bar</h3>
+          <div class="menu-item"><span class="name">Oysters, Half Shell<small>mignonette, horseradish</small></span><span class="price">Market</span></div>
+          <div class="menu-item"><span class="name">Diver Scallop Crudo<small>yuzu, chili oil, sea salt</small></span><span class="price">$22</span></div>
+          <div class="menu-item"><span class="name">Yellowfin Tuna Tartare<small>avocado, sesame, taro chip</small></span><span class="price">$24</span></div>
+          <div class="menu-item"><span class="name">Chilled Seafood Tower<small>oysters, prawn, crab, lobster</small></span><span class="price">$96</span></div>
+        </div>
+        <div class="bento-card b-grill">
+          <h3>From the Grill</h3>
+          <div class="menu-item"><span class="name">Whole Grilled Branzino<small>calabrian chili, lemon</small></span><span class="price">$42</span></div>
+          <div class="menu-item"><span class="name">Applewood Swordfish<small>salsa verde</small></span><span class="price">$38</span></div>
+          <div class="menu-item"><span class="name">Butter-Basted Lobster Tail<small>brown butter, tarragon</small></span><span class="price">$58</span></div>
+          <div class="menu-item"><span class="name">Charred Octopus<small>white bean, smoked paprika</small></span><span class="price">$29</span></div>
+          <div class="menu-item"><span class="name">Dry-Aged Ribeye, 16oz<small>bone marrow butter</small></span><span class="price">$64</span></div>
+        </div>
+        <div class="bento-card bento-photo b-photo">
+          <img src="assets/img-3.png" alt="Overhead view of a chilled seafood tower on a slate table at Marée" data-image-prompt="Overhead shot of a chilled raw bar seafood tower on a dark slate table, oysters, chilled shellfish, lemon wedges, brass tableware, deep teal (#114B54) tablecloth, warm brass (#C9A15C) candlelight, 35mm film photography, moody fine-dining editorial style" data-image-size="1024x1024">
+          <div class="cap">
+            <span class="eyebrow">Tonight's Catch</span>
+            <span>Landed this morning at the Aurelia docks</span>
+          </div>
+        </div>
+        <div class="bento-card b-land">
+          <h3>Land &amp; Garden</h3>
+          <div class="menu-item"><span class="name">Heirloom Tomato, Burrata</span><span class="price">$19</span></div>
+          <div class="menu-item"><span class="name">Roasted Beet Salad</span><span class="price">$17</span></div>
+          <div class="menu-item"><span class="name">Wild Mushroom Risotto</span><span class="price">$28</span></div>
+        </div>
+        <div class="bento-card b-sweets">
+          <h3>Sweets</h3>
+          <div class="menu-item"><span class="name">Salted Caramel Tart</span><span class="price">$14</span></div>
+          <div class="menu-item"><span class="name">Lemon Verbena Panna Cotta</span><span class="price">$13</span></div>
+        </div>
+        <div class="bento-card bento-cellar b-cellar">
+          <h3>From the Cellar</h3>
+          <p>One hundred eighty bottles, coastal and old-world — by the glass from $14. Ask your server for tonight's captain's pour.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TESTIMONIALS ================= -->
+  <section id="testimonials" aria-label="Testimonials">
+    <div class="wrap">
+      <div class="testi-head">
+        <span class="eyebrow">What the Table Says</span>
+      </div>
+      <div class="testi-grid">
+        <article class="testi-card">
+          <p class="testi-quote">Marée doesn't try to be everywhere at once — it does six things, and does them better than restaurants doing sixty.</p>
+          <div class="testi-who">
+            <span class="testi-avatar" aria-hidden="true">PN</span>
+            <span class="who-text"><strong>Priya Nathan</strong><span>Coastal Table Quarterly</span></span>
+          </div>
+        </article>
+        <article class="testi-card">
+          <p class="testi-quote">Ask for the porthole table. Order the branzino. Thank me later.</p>
+          <div class="testi-who">
+            <span class="testi-avatar" aria-hidden="true">OM</span>
+            <span class="who-text"><strong>Owen Marsh</strong><span>Regular guest since 2015</span></span>
+          </div>
+        </article>
+        <article class="testi-card">
+          <p class="testi-quote">The kind of restaurant other chefs eat at on their night off.</p>
+          <div class="testi-who">
+            <span class="testi-avatar" aria-hidden="true">DO</span>
+            <span class="who-text"><strong>Dana Okafor</strong><span>Chef-Owner, Salt &amp; Anchor</span></span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section id="contact" aria-label="Reservations and location">
+    <div class="wrap contact-grid">
+      <div class="contact-visual">
+        <div class="contact-porthole">
+          <div class="contact-porthole-rim">
+            <div class="contact-porthole-inner">
+              <img src="assets/img-4.png" alt="Exterior of Marée restaurant glowing at night beside the harbor" data-image-prompt="Exterior of a coastal fine-dining restaurant at night, warm brass (#C9A15C) light glowing through arched windows, deep navy (#0B2530) twilight sky, harbor pier and moored boats in the background, 35mm film photography, cinematic moody dusk atmosphere" data-image-size="1024x1536">
+              <div class="contact-porthole-title">
+                <span class="eyebrow">Visit Us</span>
+                <h2>Find a table at the water's edge</h2>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="contact-badge">Est. 2013 · Port Aurelia</span>
+      </div>
+
+      <div class="contact-info">
+        <div class="info-block">
+          <h3>Address</h3>
+          <p>212 Harbor Row<br>Port Aurelia</p>
+        </div>
+
+        <div class="info-block">
+          <h3>Hours</h3>
+          <table class="hours-table">
+            <tr><td>Tuesday – Thursday</td><td>5:00 – 10:00 PM</td></tr>
+            <tr><td>Friday – Saturday</td><td>5:00 – 11:00 PM</td></tr>
+            <tr><td>Sunday</td><td>5:00 – 9:00 PM</td></tr>
+            <tr><td>Monday</td><td>Closed</td></tr>
+          </table>
+        </div>
+
+        <div class="info-block">
+          <h3>Reach Us</h3>
+          <p>(207) 555-0142<br>hello@mareepa.com</p>
+        </div>
+
+        <svg class="coastline" viewBox="0 0 340 60" fill="none" aria-hidden="true">
+          <path d="M2 40 Q 40 10, 80 32 T 160 28 T 240 38 T 336 20" stroke="#A9C9C4" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="240" cy="38" r="5" fill="#C9A15C"/>
+          <circle cx="240" cy="38" r="9" fill="none" stroke="#C9A15C" stroke-width="1"/>
+        </svg>
+
+        <div class="contact-actions">
+          <a href="#" class="btn btn-primary">Reserve a Table</a>
+          <a href="#" class="btn btn-ghost">Call the Host Stand</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-word" aria-hidden="true">Marée</div>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Marée</h4>
+        <p>A coastal table on Harbor Row, serving Port Aurelia since 2013.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Visit</h4>
+        <a href="#about">About</a>
+        <a href="#menu">Menu</a>
+        <a href="#contact">Reservations</a>
+      </div>
+      <div class="footer-col">
+        <h4>Hours</h4>
+        <p>Tue – Sun, 5 PM late</p>
+        <p>Closed Mondays</p>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="tel:+12075550142">(207) 555-0142</a>
+        <a href="mailto:hello@mareepa.com">hello@mareepa.com</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Marée Restaurant Group. All rights reserved.</span>
+      <span>212 Harbor Row, Port Aurelia</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
