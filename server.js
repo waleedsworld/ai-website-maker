@@ -11,7 +11,7 @@ const http = require('http');
 const express = require('express');
 const { WebSocketServer } = require('ws');
 const { Wizard } = require('./lib/wizard');
-const { generateSite, SITES_DIR } = require('./lib/generator');
+const { generateSite, speculativeStart, speculativeFinish, speculativeDiscard, SITES_DIR } = require('./lib/generator');
 
 const PORT = Number(process.env.PORT || 3000);
 
@@ -29,6 +29,14 @@ let previewUrl = null; // live build preview (the page forming in realtime)
 const wizard = new Wizard({
   onGenerate: async ({ selections, model }) => {
     try {
+      // If a speculative build has been running since the core choices
+      // landed, the site opens near-instantly and refines itself on-page.
+      const spec = await speculativeFinish(selections, {
+        model,
+        onStatus: (msg) => { statusLine = msg; broadcast(); },
+      }).catch(() => null);
+      if (spec) return spec;
+
       return await generateSite(selections, {
         model,
         deferImages: true, // ship the page fast; images land live on the site
@@ -56,6 +64,12 @@ function broadcast() {
 
 function handleInput(event) {
   wizard.handleInput(event);
+  // Buttons are pressed slowly (dog-operated): once the core choices exist,
+  // start designing + pre-generating images so the finish feels instant.
+  if (event.type === 'reset') speculativeDiscard();
+  else if (wizard.phase === 'choosing' || wizard.phase === 'review') {
+    speculativeStart(wizard.selections, wizard.model);
+  }
   broadcast();
 }
 
