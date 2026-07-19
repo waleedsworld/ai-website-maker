@@ -133,6 +133,25 @@ GPT image tool generates real PNGs into assets/ (verified: editorial-quality
   tier shows a loader until the real stream paints. Images deferred to
   the live page with the bottom loader/skip pill on all tiers.
 
+## Speculative dog-mode (2026-07-19) — VALIDATED
+
+Buttons are dog-pressed; sessions take 3-5 min. Once the cores land
+(siteType/vibe/palette), design + 3 on-brand codex images pre-generate;
+at finish the site opens with the draft, a pill narrates the refine
+("Applying <choice>…"), pre-gen assets attach, page self-reloads final.
+
+Root-cause fix found via raw-capture: EVERY "no usable output" CLI
+failure was haiku trying to Write the HTML to a file and asking for
+permission. Design calls now pass --disallowedTools '*' (polish keeps
+its Read allowlist) + prompts state the response text IS the deliverable.
+
+Scenario suite (scripts in session scratchpad, spec.log in sites/.pregen):
+- S2 core mind-change: new speculation replaced old → open 0s, refine 93s
+- S3 impatient dog (40s session): waited design remainder 195s, no crash
+- S4 reset mid-session: discard + fresh spec → open 45s
+- S5 slow dog (5 min, the real use case): open 0s, refine 102s
+All finals: 3 assets, 0 placeholders, widget removed.
+
 ## Next steps
 
 - [x] Two-stage pipeline verified 2026-07-15: stage 1 designs with
